@@ -1,0 +1,53 @@
+{
+  "name": "api-neo-backend-api",
+  "version": "1.0.0",
+  "description": "NEO-APP Backend API Structure",
+  "author": "Prem Baboo <p.baboo@huulke.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "lint:watch": "nodemon --watch src --ext ts --exec \"eslint src/\"",
+    "build": "tsc && node -e \"fs.existsSync('src/templates') && fs.cpSync('src/templates', 'dist/templates', {recursive: true}); fs.existsSync('src/i18n') && fs.cpSync('src/i18n', 'dist/i18n', {recursive: true});\"",
+    "dev": "concurrently -k \"npm run lint:watch\" \"cross-env NODE_ENV=development tsx watch src/server.ts\"",
+    "start": "cross-env NODE_ENV=development tsx src/server.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.978.0",
+    "@sendgrid/mail": "^8.1.6",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.2.1",
+    "i18next": "^25.7.4",
+    "i18next-fs-backend": "^2.6.1",
+    "i18next-http-middleware": "^3.9.2",
+    "joi": "^18.0.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.2",
+    "multer": "^2.0.2",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^24.0.0",
+    "@types/node-cron": "^3.0.11",
+    "typescript-eslint": "^8.69.0",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "eslint": "^10.2.0",
+    "globals": "^17.5.0",
+    "nodemon": "^3.1.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.9.3"
+  }
+}
