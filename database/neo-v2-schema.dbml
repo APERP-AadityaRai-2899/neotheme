@@ -1,0 +1,881 @@
+// NEO Platform v2 — MongoDB 67-Collection ER Diagram (DBML)
+// Paste directly into https://dbdiagram.io/d or https://dbdocs.io
+
+Project NEO_V2_MongoDB {
+  database_type: 'MongoDB'
+  Note: 'NEO Platform v2 Source-of-Truth MongoDB (67 exact-name collections, Native Driver + Zod)'
+}
+
+// =========================================================
+// A. CATALOG, GEO & SEO (6)
+// =========================================================
+
+Table newprojects {
+  _id objectId [pk]
+  title string [not null]
+  canonicalSlug string [unique, not null]
+  category string [note: 'Community | Building | Scattered Lots']
+  status string [note: 'pre_construction | under_construction | available_now']
+  reviewStatus string [note: 'default | pending | approved']
+  isVisible boolean
+  isOnline boolean
+  isDeleted boolean
+  builderId objectId [ref: > users._id]
+  ownerId objectId [ref: > users._id]
+  createdByProjectManagerId objectId [ref: > users._id]
+  managerIds "objectId[]"
+  cityId objectId [ref: > cities._id]
+  areaId objectId [ref: > areas._id]
+  location json [note: 'GeoJSON Point + stateCode, city, county, zipCode']
+  usesPhases boolean
+  phases "ProjectPhase[]" [note: 'from zone[] + descriptions LocalizedText']
+  collections "ProjectCollection[]" [note: 'from level2Residences[] + zone[].residences[]']
+  descriptions json [note: 'LocalizedText {en,es,pt,it,de,fr,hi,zh}']
+  seoDescriptions json
+  agentDescriptions json
+  media json
+  subscription json
+  externalIds json
+  lastUpdatedBy objectId [ref: > users._id]
+  createdAt date
+  updatedAt date
+}
+
+Table home_designs {
+  _id objectId [pk]
+  projectId objectId [not null, ref: > newprojects._id]
+  entityKind string [note: 'home_design | building | residence (extracted from homedesign[], level2Buildings[], zone[].buildings[])']
+  phaseId string
+  collectionIds "string[]"
+  title string [not null]
+  canonicalSlug string [not null]
+  status string
+  propertyType string
+  showOnProjectPage boolean
+  isSoldOut boolean
+  isQuickMoveIn boolean
+  isUnderConstruction boolean
+  specs json [note: 'bedsMin/Max, bathsMin/Max, garageMin/Max, sqftMin']
+  pricing json [note: 'price, specialOfferAmount, specialOfferEndDate']
+  features "string[]"
+  descriptions json [note: 'LocalizedText {en,es,pt,it,de,fr,hi,zh}']
+  media json
+  availableUnits "AvailableUnit[]"
+  hortonSource json
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table areas {
+  _id objectId [pk]
+  title string
+  canonicalSlug string [unique]
+  price number
+  homesCount number
+  visibleToAgents boolean
+  locations "json[]" [note: 'stateCode, county, city, zipCode(string), coordinates']
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table cities {
+  _id objectId [pk]
+  title string
+  canonicalSlug string [unique]
+  state string
+  stateCode string
+  descriptions json [note: 'LocalizedText (aboutCity normalized here)']
+  images "json[]"
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table seodatageolocations {
+  _id objectId [pk]
+  cityOrState string
+  zipCode string
+  address string
+  addressType string
+  propertyType string
+  coordinates "number[]"
+  distance number
+  createdAt date
+  updatedAt date
+}
+
+Table seocategorylocalitycities {
+  _id objectId [pk]
+  title string
+  state string
+  propertyType string
+  categoryType string
+  descriptions json [note: 'LocalizedText']
+  imageUrl string
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+// =========================================================
+// B. USERS, AUTH, BROKERAGES & LEGAL (12)
+// =========================================================
+
+Table users {
+  _id objectId [pk]
+  email string
+  emailLower string [unique]
+  role string [note: 'super_admin | admin | project_manager | builder | nhc | broker | agent | buyer']
+  firstName string
+  lastName string
+  phone string
+  companyName string
+  isEmailVerified boolean
+  isBlocked boolean
+  isDeleted boolean
+  builderProfile json
+  pmPermissions json
+  nhcProfile json [note: 'builderId -> users._id, assignedProjectIds[]']
+  agentProfile json
+  buyerProfile json
+  sso json [note: 'ORRA / Miami / Stellar optional subdoc']
+  createdAt date
+  updatedAt date
+}
+
+Table email_verification_tokens {
+  _id objectId [pk]
+  userId objectId [ref: > users._id]
+  email string
+  tokenHash string [unique]
+  used boolean
+  expiresAt date [note: 'TTL 0s']
+  createdAt date
+}
+
+Table password_reset_tokens {
+  _id objectId [pk]
+  userId objectId [ref: > users._id]
+  email string
+  tokenHash string [unique]
+  used boolean
+  expiresAt date [note: 'TTL 0s']
+  createdAt date
+}
+
+Table embedAuthCodes {
+  _id objectId [pk]
+  surfaceKey string
+  surfaceType string
+  agentId objectId [ref: > users._id]
+  email string
+  codeHash string [unique]
+  expiresAt date [note: 'TTL 0s']
+  createdAt date
+}
+
+Table neo2_sessions {
+  _id objectId [pk]
+  userId objectId [ref: > users._id]
+  tokenHash string [unique]
+  role string
+  expiresAt date [note: 'TTL 0s']
+  createdAt date
+}
+
+Table brokerages {
+  _id objectId [pk]
+  name string
+  status string [note: 'active | suspended | archived']
+  licenseCap number
+  codeId objectId [ref: > coupons._id]
+  ownerMembershipId objectId
+  dataOwnershipEnabled boolean
+  branding json
+  billing json
+  createdAt date
+  updatedAt date
+}
+
+Table brokerage_memberships {
+  _id objectId [pk]
+  brokerageId objectId [not null, ref: > brokerages._id]
+  userId objectId [ref: > users._id]
+  invitedEmail string
+  role string [note: 'owner | admin | agent']
+  status string [note: 'pending | active | removed | cancelled | expired']
+  invitedBy objectId [ref: > users._id]
+  inviteTokenHash string [unique]
+  joinedAt date
+  createdAt date
+}
+
+Table brokerage_activity_events {
+  _id objectId [pk]
+  brokerageId objectId [not null, ref: > brokerages._id]
+  actorUserId objectId [ref: > users._id]
+  targetUserId objectId [ref: > users._id]
+  eventType string
+  metadata json
+  createdAt date
+}
+
+Table legalTermsDocuments {
+  _id objectId [pk]
+  role string [unique]
+  version string
+  title string
+  htmlContent string
+  publishedAt date
+  updatedAt date
+}
+
+Table legalTermsHistory {
+  _id objectId [pk]
+  role string
+  version string
+  title string
+  htmlContent string
+  publishedAt date
+  updatedAt date
+}
+
+Table agentstcs {
+  _id objectId [pk]
+  descriptions json [note: 'LocalizedText']
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table builderstcs {
+  _id objectId [pk]
+  version string
+  descriptions json [note: 'LocalizedText']
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+// =========================================================
+// C. LEADS, CRM, NOTIFICATIONS & SAVED SEARCHES (10)
+// =========================================================
+
+Table contactus {
+  _id objectId [pk]
+  messageType string
+  name string
+  email string
+  phone string
+  projectId objectId [ref: > newprojects._id]
+  builderId objectId [ref: > users._id]
+  agentId objectId [ref: > users._id]
+  deskTicketId string
+  isReplied boolean
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table whatsappcontacts {
+  _id objectId [pk]
+  name string
+  email string
+  phone string
+  projectName string
+  builderName string
+  isReplied boolean
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table downloadavailabilities {
+  _id objectId [pk]
+  firstName string
+  lastName string
+  email string
+  projectId objectId [ref: > newprojects._id]
+  builderId objectId [ref: > users._id]
+  agentId objectId [ref: > users._id]
+  projectManagerId objectId [ref: > users._id]
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table projectnewsletters {
+  _id objectId [pk]
+  projectId objectId [ref: > newprojects._id]
+  name string
+  email string
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table agentcrm {
+  _id objectId [pk]
+  agentId objectId [unique, ref: > users._id]
+  email string
+  leads "json[]"
+  clients "json[]"
+  updatedAt date
+}
+
+Table agentnotifications {
+  _id objectId [pk]
+  agentId objectId [ref: > users._id]
+  category string
+  activityType string
+  title string
+  sourceEventId string
+  readAt date
+  createdAt date
+}
+
+Table communicationhubthreads {
+  _id objectId [pk]
+  channel string [note: 'client_agent | client_builder | pm_builder | nhc_builder | nhc_agent']
+  client_user_id objectId [ref: > users._id]
+  agent_user_id objectId [ref: > users._id]
+  builder_user_id objectId [ref: > users._id]
+  pm_user_id objectId [ref: > users._id]
+  nhc_user_id objectId [ref: > users._id]
+  message_count number
+  unread_by_admin boolean
+  unread_by_agent boolean
+  last_activity_at date
+  created_at date
+}
+
+Table savedsearches {
+  _id objectId [pk]
+  userId objectId [ref: > users._id]
+  agentId objectId [ref: > users._id]
+  name string
+  filters json
+  url string
+  notify boolean
+  createdAt date
+  updatedAt date
+}
+
+Table agentEmbedVisitors {
+  _id objectId [pk]
+  agentId objectId [ref: > users._id]
+  email string
+  surfaceType string
+  savedSearches "json[]"
+  savedListingIds "string[]"
+  lastSeenAt date
+}
+
+Table propertyfollowsubscriptions {
+  _id objectId [pk]
+  user_email string
+  property_id string
+  notify_price boolean
+  notify_status boolean
+  created_at date
+  updated_at date
+}
+
+// =========================================================
+// D. BILLING, SUBSCRIPTIONS, ZOHO & COUPONS (18)
+// =========================================================
+
+Table usersubscriptions {
+  _id objectId [pk]
+  userId objectId [not null, ref: > users._id]
+  tier string
+  zohoSubscriptionId string
+  subscriptionId string
+  transactionId objectId [ref: > transactions._id]
+  areaId objectId [ref: > areas._id]
+  status string
+  price number
+  finalPrice number
+  startDate date
+  endDate date
+  createdAt date
+  updatedAt date
+}
+
+Table adminsubscriptions {
+  _id objectId [pk]
+  projectId objectId [not null, ref: > newprojects._id]
+  userId objectId [ref: > users._id]
+  builderId objectId [ref: > users._id]
+  subscriptionType number
+  planName string
+  price number
+  status string
+  startDate date
+  endDate date
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table builder_project_billing {
+  _id objectId [pk]
+  builderEmail string
+  builderUserId objectId [ref: > users._id]
+  projectId objectId [unique, ref: > newprojects._id]
+  enterpriseInvoiceId objectId [ref: > builder_enterprise_invoices._id]
+  billingPeriod string
+  monthlyRate number
+  isActive boolean
+  periodEnd date
+  createdAt date
+  updatedAt date
+}
+
+Table builder_enterprise_invoices {
+  _id objectId [pk]
+  builderEmail string
+  projectIds "objectId[]"
+  totalPrice number
+  sharedExpiration date
+  paymentStatus string [note: 'pending | paid | overdue | cancelled']
+  createdAt date
+  updatedAt date
+}
+
+Table agent_billing_invoices {
+  _id objectId [pk]
+  email string
+  invoiceId string
+  number string
+  status string
+  invoiceDate string
+  total number
+  balance number
+  currencyCode string
+  createdAt date
+  updatedAt date
+}
+
+Table transactions {
+  _id objectId [pk]
+  userId objectId [not null, ref: > users._id]
+  subscriptionId objectId
+  transactionId string
+  zohoInvoiceId string
+  price number
+  discount number
+  finalPrice number
+  currency string
+  status string
+  isDeleted boolean
+  createdAt date
+  updatedAt date
+}
+
+Table buildertransactions {
+  _id objectId [pk]
+  userId objectId [not null, ref: > users._id]
+  projectId objectId [not null, ref: > newprojects._id]
+  transactionId string
+  invoiceNumber string
+  planType string
+  price number
+  status string
+  createdAt date
+  updatedAt date
+}
+
+Table subscriptions {
+  _id objectId [pk]
+  name string
+  price number
+  months number
+  currency string
+  status string
+  isDeleted boolean
+}
+
+Table packagepricings {
+  _id objectId [pk]
+  title string
+  discount number
+  status string
+  isDeleted boolean
+}
+
+Table defaultprices {
+  _id objectId [pk]
+  type string
+  price number
+  isDeleted boolean
+}
+
+Table buildersettings {
+  _id objectId [pk]
+  minProjectPremiumPlan number
+  maxProjectPremiumPlan number
+  maxImageFreePlan number
+  maxVideoFreePlan number
+  isDeleted boolean
+}
+
+Table agentplanentitlementoverrides {
+  _id objectId [pk]
+  key string [unique]
+  overrides json
+  platformVisibility json
+  planCatalog json
+  isDeleted boolean
+}
+
+Table coupons {
+  _id objectId [pk]
+  code string
+  name string
+  type string
+  discount number
+  months number
+  packageId objectId [ref: > packagepricings._id]
+  areaId objectId [ref: > areas._id]
+  isEnabled boolean
+  isDeleted boolean
+}
+
+Table usagecoupons {
+  _id objectId [pk]
+  userId objectId [not null, ref: > users._id]
+  couponId objectId [not null, ref: > coupons._id]
+  createdAt date
+}
+
+Table redeem_codes {
+  _id objectId [pk]
+  code string [unique]
+  name string
+  planId string
+  durationMonths number
+  isPartnership boolean
+  disabled boolean
+}
+
+Table redeem_usages {
+  _id objectId [pk]
+  email string
+  code string
+  planBefore string
+  planAfter string
+  usedAt date
+  amountPaid number
+}
+
+Table zoho_pending_subscriptions {
+  _id objectId [pk]
+  email string
+  agent_plan_id string
+  billing string
+  applied_at date
+  created_at date
+}
+
+Table webhook_events {
+  _id objectId [pk]
+  id string
+  created_at date
+}
+
+// =========================================================
+// E. XML FEEDS, SCRAPER, TEMPLATES, MONETIZATION & CMS (19)
+// =========================================================
+
+Table buildersxmls {
+  _id objectId [pk]
+  builderId objectId [ref: > users._id]
+  builderName string
+  xmlLink string
+  status string
+  projects "json[]"
+  isDeleted boolean
+  createdAt date
+}
+
+Table agentsxmls {
+  _id objectId [pk]
+  userId objectId [ref: > users._id]
+  agentGroup string
+  xmlLink string
+  status string
+  isDeleted boolean
+  createdAt date
+}
+
+Table usersxmls {
+  _id objectId [pk]
+  userId objectId [ref: > users._id]
+  group string
+  email string
+  xmlLink string
+  isDeleted boolean
+  createdAt date
+}
+
+Table agentbrokerimports {
+  _id objectId [pk]
+  adminUserId objectId [ref: > users._id]
+  couponId objectId [ref: > coupons._id]
+  fileName string
+  status string
+  totalRecords number
+  createdAt date
+}
+
+Table aperp_community_collector {
+  _id objectId [pk]
+  communityId string
+  builderName string
+  projectId string
+  mongoProjectId objectId [ref: > newprojects._id]
+  state string
+  status string
+  scrapedAt date
+}
+
+Table buildertemplates {
+  _id objectId [pk]
+  name string
+  userName string
+  projectManagerId objectId [ref: > users._id]
+  defaultAreaSlug string
+  visibleProjectIds "objectId[]"
+  isDeleted boolean
+}
+
+Table buildertemplateprojectgroups {
+  _id objectId [pk]
+  name string
+  projectIds "objectId[]"
+  isDeleted boolean
+}
+
+Table ad_placements {
+  _id objectId [pk]
+  creativeId string
+  imageUrl string
+  linkUrl string
+  fromDate date
+  toDate date
+  status string
+}
+
+Table featured_config {
+  _id objectId [pk]
+  maxFeaturedCommunities number
+  maxFeaturedPlans number
+  maxFeaturedQMI number
+  updatedAt date
+}
+
+Table featured_slots {
+  _id objectId [pk]
+  type string [note: 'community | plan | qmi']
+  projectId objectId [ref: > newprojects._id]
+  homeDesignId objectId [ref: > home_designs._id]
+  fromDate date
+  toDate date
+  status string
+}
+
+Table search_monetization_ads {
+  _id objectId [pk]
+  title string
+  creativeUrl string
+  clickUrl string
+  startDate date
+  endDate date
+  status string
+}
+
+Table search_monetization_featured {
+  _id objectId [pk]
+  kind string
+  projectId objectId [ref: > newprojects._id]
+  homeDesignId objectId [ref: > home_designs._id]
+  builderId objectId [ref: > users._id]
+  startDate date
+  endDate date
+  status string
+}
+
+Table monetization_events {
+  _id objectId [pk]
+  eventType string [note: 'impression | click']
+  creativeId string
+  projectId string
+  timestamp date
+}
+
+Table iframewhitelists {
+  _id objectId [pk]
+  agent_id objectId [ref: > users._id]
+  domain string
+  isDeleted boolean
+}
+
+Table iframelanguagepreferences {
+  _id objectId [pk]
+  agent_id objectId [unique, ref: > users._id]
+  auto_detect boolean
+  language string
+}
+
+Table iframepromocodes {
+  _id objectId [pk]
+  code string [unique]
+  duration_days number
+  max_uses number
+  use_count number
+}
+
+Table carousellogos {
+  _id objectId [pk]
+  url string
+  image string
+  order number
+  isDeleted boolean
+}
+
+Table youtubelogos {
+  _id objectId [pk]
+  url string
+  image string
+  title string
+  order number
+  isDeleted boolean
+}
+
+Table videotutorials {
+  _id objectId [pk]
+  title string
+  url string
+  audience string
+  displayOrder number
+  active boolean
+}
+
+// =========================================================
+// F. ANALYTICS & EVENT OUTBOX (2)
+// =========================================================
+
+Table analytics_events {
+  _id objectId [pk]
+  event_type string
+  source string
+  session_id string
+  visitor_id string
+  project_id objectId [ref: > newprojects._id]
+  attribution json [note: 'agent_id, brokerage_id, utm_*']
+  internal boolean
+  created_at date
+}
+
+Table outbox_events {
+  _id objectId [pk]
+  aggregateType string
+  aggregateId objectId [note: 'newprojects._id / home_designs._id / cities._id / etc.']
+  eventType string [note: 'upsert | delete | reindex_all']
+  status string [note: 'pending | enqueued | processed | failed']
+  attempts number
+  createdAt date
+  processedAt date [note: 'TTL 30 days']
+}
+
+// =========================================================
+// TABLE GROUPS (For clean layout in dbdiagram.io)
+// =========================================================
+
+TableGroup Catalog_Geo_SEO {
+  newprojects
+  home_designs
+  areas
+  cities
+  seodatageolocations
+  seocategorylocalitycities
+}
+
+TableGroup Users_Auth_Brokerages_Legal {
+  users
+  email_verification_tokens
+  password_reset_tokens
+  embedAuthCodes
+  neo2_sessions
+  brokerages
+  brokerage_memberships
+  brokerage_activity_events
+  legalTermsDocuments
+  legalTermsHistory
+  agentstcs
+  builderstcs
+}
+
+TableGroup Leads_CRM_SavedSearch {
+  contactus
+  whatsappcontacts
+  downloadavailabilities
+  projectnewsletters
+  agentcrm
+  agentnotifications
+  communicationhubthreads
+  savedsearches
+  agentEmbedVisitors
+  propertyfollowsubscriptions
+}
+
+TableGroup Billing_Subscriptions_Coupons {
+  usersubscriptions
+  adminsubscriptions
+  builder_project_billing
+  builder_enterprise_invoices
+  agent_billing_invoices
+  transactions
+  buildertransactions
+  subscriptions
+  packagepricings
+  defaultprices
+  buildersettings
+  agentplanentitlementoverrides
+  coupons
+  usagecoupons
+  redeem_codes
+  redeem_usages
+  zoho_pending_subscriptions
+  webhook_events
+}
+
+TableGroup Feeds_Monetization_Iframes_CMS {
+  buildersxmls
+  agentsxmls
+  usersxmls
+  agentbrokerimports
+  aperp_community_collector
+  buildertemplates
+  buildertemplateprojectgroups
+  ad_placements
+  featured_config
+  featured_slots
+  search_monetization_ads
+  search_monetization_featured
+  monetization_events
+  iframewhitelists
+  iframelanguagepreferences
+  iframepromocodes
+  carousellogos
+  youtubelogos
+  videotutorials
+}
+
+TableGroup Analytics_Outbox {
+  analytics_events
+  outbox_events
+}

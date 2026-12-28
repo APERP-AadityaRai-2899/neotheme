@@ -1,0 +1,51 @@
+import { z } from 'zod';
+import { ObjectIdSchema, type ModelIndexDef } from './common';
+
+export const COLLECTION = 'usersubscriptions' as const;
+
+export const UserSubscriptionSchema = z.object({
+  _id: ObjectIdSchema,
+  userId: ObjectIdSchema,
+  tier: z.string().optional(),
+  agentType: z.string().optional(),
+  zohoSubscriptionId: z.string().optional(),
+  subscriptionId: z.string().optional(),
+  transactionId: z.union([ObjectIdSchema, z.string()]).nullable().optional(),
+  status: z.unknown(),
+  subscriptionStatus: z.unknown(),
+  price: z.number(),
+  finalPrice: z.number(),
+  currency: z.string(),
+  months: z.number(),
+  startDate: z.date().optional(),
+  endDate: z.date().optional(),
+  expiryDate: z.date().optional(),
+  nextPaymentDate: z.date().optional(),
+  nextPaymentAmount: z.number().optional(),
+  lastRenewalDate: z.date().optional(),
+  lastRenewalMode: z.string().optional(),
+  isCancelSubscriptionByUser: z.boolean(),
+  isCancelSubscriptionByServer: z.boolean(),
+  cancelSubscriptionByUserDate: z.date().optional(),
+  areaId: ObjectIdSchema.nullable().optional(),
+  areaTitle: z.string().optional(),
+  domain: z.string().optional(),
+  lang: z.string().optional(),
+  mainColor: z.string().optional(),
+  secondaryColor: z.string().optional(),
+  showAdvertising: z.boolean(),
+  iFrameCode: z.string().optional(),
+  landingPage: z.string().optional(),
+  landingUniqueCode: z.string().optional(),
+  useOldIframe: z.boolean(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+
+export type UserSubscriptionDoc = z.infer<typeof UserSubscriptionSchema>;
+
+export const USERSUBSCRIPTIONS_INDEXES: ModelIndexDef[] = [
+  { collection: COLLECTION, spec: { userId: 1, status: 1, endDate: -1 }, options: { name: 'idx_usersub_user' } },
+  { collection: COLLECTION, spec: { zohoSubscriptionId: 1 }, options: { sparse: true, name: 'idx_usersub_zoho' } },
+  { collection: COLLECTION, spec: { subscriptionId: 1 }, options: { sparse: true, name: 'idx_usersub_subid' } },
+];
