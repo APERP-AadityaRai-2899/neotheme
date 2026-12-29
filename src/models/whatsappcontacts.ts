@@ -8,26 +8,27 @@ export interface WhatsappContact {
   lastName?: string;
   name: string;
   email: string;
-  phone?: string;
-  city?: string;
+  mobile?: string;
+  city?: string | null;
   state?: string;
   country?: string;
   message?: string;
   link?: string;
-  visitorRole?: string;
+  agentOrBuyer?: string;
+  type?: number;
   language?: string;
-  projectName?: string;
-  builderName?: string;
-  isPremium: boolean;
+  isPremium?: string;
   isLennarProject: boolean;
-  sendCommercial: boolean;
-  sendNewsletters: boolean;
+  areYouAgent?: boolean;
   isReplied: boolean;
-  externalIds?: {
-    dnum?: string;
-    cnum?: string;
-    pnum?: string;
-  };
+  sendNewsletters: boolean;
+  sendCommercial: boolean;
+  sendBuilderEmailForFreeAndPro?: boolean;
+  dnum?: string;
+  cnum?: string;
+  cname?: string;
+  pnum?: string;
+  pname?: string;
   digitalDelete: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -39,26 +40,27 @@ export const WhatsappContactSchema = new Schema<WhatsappContact>(
     lastName: { type: String },
     name: { type: String, required: true },
     email: { type: String, required: true, trim: true, lowercase: true },
-    phone: { type: String },
-    city: { type: String },
+    mobile: { type: String },
+    city: { type: String, default: null },
     state: { type: String },
     country: { type: String },
     message: { type: String },
     link: { type: String },
-    visitorRole: { type: String },
+    agentOrBuyer: { type: String },
+    type: { type: Number },
     language: { type: String },
-    projectName: { type: String },
-    builderName: { type: String },
-    isPremium: { type: Boolean, default: false, required: true },
+    isPremium: { type: String },
     isLennarProject: { type: Boolean, default: false, required: true },
-    sendCommercial: { type: Boolean, default: false, required: true },
-    sendNewsletters: { type: Boolean, default: false, required: true },
+    areYouAgent: { type: Boolean },
     isReplied: { type: Boolean, default: false, required: true },
-    externalIds: {
-      dnum: { type: String },
-      cnum: { type: String },
-      pnum: { type: String },
-    },
+    sendNewsletters: { type: Boolean, default: false, required: true },
+    sendCommercial: { type: Boolean, default: false, required: true },
+    sendBuilderEmailForFreeAndPro: { type: Boolean },
+    dnum: { type: String },
+    cnum: { type: String },
+    cname: { type: String },
+    pnum: { type: String },
+    pname: { type: String },
     digitalDelete: { type: Boolean, default: false, required: true },
   },
   { timestamps: true, collection: COLLECTION },
@@ -67,6 +69,4 @@ export const WhatsappContactSchema = new Schema<WhatsappContact>(
 WhatsappContactSchema.index({ createdAt: -1 }, { name: 'idx_wa_created' });
 WhatsappContactSchema.index({ email: 1 }, { name: 'idx_wa_email' });
 
-export const WhatsappContactModel =
-  (models.WhatsappContact as Model<WhatsappContact>) ||
-  model<WhatsappContact>('WhatsappContact', WhatsappContactSchema);
+export const WhatsappContactModel = (models.WhatsappContact as Model<WhatsappContact>) || model<WhatsappContact>('WhatsappContact', WhatsappContactSchema);
