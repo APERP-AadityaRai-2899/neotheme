@@ -9,9 +9,9 @@ export const AgentPlanEntitlementOverrideSchema = z.object({
   overrides: z.record(z.string(), z.unknown()),
   platformVisibility: z.record(z.string(), z.unknown()).optional(),
   planCatalog: z.record(z.string(), z.unknown()).optional(),
-  isDeleted: z.boolean(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
+  digitalDelete: z.boolean(),
+  created_at: z.date(),
+  updated_at: z.date(),
 });
 
 export type AgentPlanEntitlementOverrideDoc = z.infer<typeof AgentPlanEntitlementOverrideSchema>;

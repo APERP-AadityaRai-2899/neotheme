@@ -5,7 +5,7 @@ export const COLLECTION = 'agentnotifications' as const;
 
 export const AgentNotificationSchema = z.object({
   _id: ObjectIdSchema,
-  legacyId: z.string().optional(),
+  legacyId: z.string().optional(), // in old DB it was id
   agentId: z.union([ObjectIdSchema, z.string()]),
   email: z.string().optional(),
   category: z.string(),
@@ -15,7 +15,7 @@ export const AgentNotificationSchema = z.object({
   sourceEventId: z.string().optional(),
   readAt: z.date().nullable().optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
-  createdAt: z.date(),
+  created_at: z.date(),
 });
 
 export type AgentNotificationDoc = z.infer<typeof AgentNotificationSchema>;

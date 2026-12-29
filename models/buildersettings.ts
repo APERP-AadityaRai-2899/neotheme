@@ -27,13 +27,13 @@ export const BuilderSettingsSchema = z.object({
   maxVideoFreePlan: z.number(),
   enableLeadEmailFreePlan: z.boolean(),
   maxEmailLeadsFreePlan: z.number(),
-  isDeleted: z.boolean(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
+  digitalDelete: z.boolean(),
+  created_at: z.date(),
+  updated_at: z.date(),
 });
 
 export type BuilderSettingsDoc = z.infer<typeof BuilderSettingsSchema>;
 
 export const BUILDERSETTINGS_INDEXES: ModelIndexDef[] = [
-  { collection: COLLECTION, spec: { isDeleted: 1 }, options: { name: 'idx_buildersettings_active' } },
+  { collection: COLLECTION, spec: { digitalDelete: 1 }, options: { name: 'idx_buildersettings_active' } },
 ];
