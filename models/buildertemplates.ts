@@ -11,7 +11,7 @@ export const BuilderTemplateSchema = z.object({
   website: z.string().optional(),
   phoneNumber: z.string().optional(),
   projectManagerId: ObjectIdSchema.optional(),
-  builderId: ObjectIdSchema.nullable().optional(),
+  builder: ObjectIdSchema.nullable().optional(),
   branded: z.boolean().default(true),
   address: z.string().optional(),
   city: z.string().optional(),
@@ -28,7 +28,7 @@ export const BuilderTemplateSchema = z.object({
   defaultAreaLabel: z.string().optional(),
   defaultAreaState: z.string().optional(),
   visibleProjectIds: z.array(ObjectIdSchema),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

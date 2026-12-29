@@ -7,7 +7,7 @@ export const DefaultPriceSchema = z.object({
   _id: ObjectIdSchema,
   type: z.string(),
   price: z.number(),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

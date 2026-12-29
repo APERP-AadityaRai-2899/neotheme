@@ -7,7 +7,7 @@ export const BuilderTcsSchema = z.object({
   _id: ObjectIdSchema,
   version: z.string().optional(),
   descriptions: LocalizedTextSchema,
-  isDeleted: z.boolean(),
+  degitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

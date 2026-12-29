@@ -11,14 +11,14 @@ export const BuilderXmlProjectRefSchema = z.object({
 
 export const BuildersXmlSchema = z.object({
   _id: ObjectIdSchema,
-  builderId: ObjectIdSchema,
+  builder: ObjectIdSchema,
   builderName: z.string(),
   state: z.string().optional(),
   xmlLink: z.string(),
   status: z.string(),
   projects: z.array(BuilderXmlProjectRefSchema),
   date: z.date().optional(),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

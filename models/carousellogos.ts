@@ -8,7 +8,7 @@ export const CarouselLogoSchema = z.object({
   url: z.string().optional(),
   image: z.string(),
   order: z.number(),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

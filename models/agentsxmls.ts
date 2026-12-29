@@ -5,12 +5,12 @@ export const COLLECTION = 'agentsxmls' as const;
 
 export const AgentsXmlSchema = z.object({
   _id: ObjectIdSchema,
-  userId: ObjectIdSchema,
+  user: ObjectIdSchema,
   agentGroup: z.string(),
   xmlLink: z.string(),
   status: z.string(),
   date: z.date().optional(),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

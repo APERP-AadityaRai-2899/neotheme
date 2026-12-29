@@ -6,7 +6,7 @@ export const COLLECTION = 'agentstcs' as const;
 export const AgentTcsSchema = z.object({
   _id: ObjectIdSchema,
   descriptions: LocalizedTextSchema,
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

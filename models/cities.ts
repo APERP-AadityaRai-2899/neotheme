@@ -11,7 +11,7 @@ export const CitySchema = z.object({
   stateCode: z.string(),
   descriptions: LocalizedTextSchema,
   images: z.array(z.record(z.string(), z.unknown())),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
