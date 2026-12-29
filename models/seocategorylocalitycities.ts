@@ -11,7 +11,7 @@ export const SeoCategoryLocalityCitySchema = z.object({
   categoryType: z.string(),
   descriptions: LocalizedTextSchema,
   imageUrl: z.string().optional(),
-  isDeleted: z.boolean(),
+  digitalDelete: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

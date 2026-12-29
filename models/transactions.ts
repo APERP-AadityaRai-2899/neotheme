@@ -5,8 +5,8 @@ export const COLLECTION = 'transactions' as const;
 
 export const TransactionSchema = z.object({
   _id: ObjectIdSchema,
-  userId: ObjectIdSchema,
-  subscriptionId: z.union([ObjectIdSchema, z.string()]).optional(),
+  user: ObjectIdSchema,
+  subscription: z.union([ObjectIdSchema, z.string()]).optional(),
   transactionId: z.string(),
   invoiceNumber: z.string().optional(),
   zohoInvoiceId: z.string().optional(),
@@ -31,7 +31,7 @@ export const TransactionSchema = z.object({
   userInformation: z.record(z.string(), z.unknown()).optional(),
   webhookEventId: z.string().optional(),
   txnCancelReason: z.string().optional(),
-  isDeleted: z.boolean(),
+  digitalDelete: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -39,7 +39,7 @@ export const TransactionSchema = z.object({
 export type TransactionDoc = z.infer<typeof TransactionSchema>;
 
 export const TRANSACTIONS_INDEXES: ModelIndexDef[] = [
-  { collection: COLLECTION, spec: { userId: 1, createdAt: -1 }, options: { name: 'idx_txn_user' } },
+  { collection: COLLECTION, spec: { user: 1, createdAt: -1 }, options: { name: 'idx_txn_user' } },
   { collection: COLLECTION, spec: { transactionId: 1 }, options: { sparse: true, name: 'idx_txn_id' } },
   { collection: COLLECTION, spec: { zohoInvoiceId: 1 }, options: { sparse: true, name: 'idx_txn_zoho' } },
 ];

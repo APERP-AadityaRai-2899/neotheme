@@ -12,7 +12,7 @@ export const SubscriptionPlanSchema = z.object({
   currency: z.string(),
   currencySymbol: z.string(),
   status: z.union([z.number(), z.string(), z.boolean()]),
-  isDeleted: z.boolean(),
+  digitalDelete: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -20,5 +20,5 @@ export const SubscriptionPlanSchema = z.object({
 export type SubscriptionPlanDoc = z.infer<typeof SubscriptionPlanSchema>;
 
 export const SUBSCRIPTIONS_INDEXES: ModelIndexDef[] = [
-  { collection: COLLECTION, spec: { isDeleted: 1, status: 1 }, options: { name: 'idx_sub_active' } },
+  { collection: COLLECTION, spec: { digitalDelete: 1, status: 1 }, options: { name: 'idx_sub_active' } },
 ];

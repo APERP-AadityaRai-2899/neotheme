@@ -5,17 +5,18 @@ export const COLLECTION = 'usersubscriptions' as const;
 
 export const UserSubscriptionSchema = z.object({
   _id: ObjectIdSchema,
-  userId: ObjectIdSchema,
+  user: ObjectIdSchema,
   tier: z.string().optional(),
   agentType: z.string().optional(),
   zohoSubscriptionId: z.string().optional(),
-  subscriptionId: z.string().optional(),
-  transactionId: z.union([ObjectIdSchema, z.string()]).nullable().optional(),
+  subscription: z.union([ObjectIdSchema, z.string()]).nullable().optional(),
+  transaction: z.union([ObjectIdSchema, z.string()]).nullable().optional(),
   status: z.unknown(),
   subscriptionStatus: z.unknown(),
   price: z.number(),
   finalPrice: z.number(),
   currency: z.string(),
+  currencySymbol: z.string(),
   months: z.number(),
   remainingDays: z.number().optional(),
   startDate: z.date().optional(),
@@ -28,7 +29,7 @@ export const UserSubscriptionSchema = z.object({
   isCancelSubscriptionByUser: z.boolean(),
   isCancelSubscriptionByServer: z.boolean(),
   cancelSubscriptionByUserDate: z.date().optional(),
-  areaId: ObjectIdSchema.nullable().optional(),
+  area: ObjectIdSchema.nullable().optional(),
   areaTitle: z.string().optional(),
   domain: z.string().optional(),
   lang: z.string().optional(),
@@ -46,7 +47,7 @@ export const UserSubscriptionSchema = z.object({
 export type UserSubscriptionDoc = z.infer<typeof UserSubscriptionSchema>;
 
 export const USERSUBSCRIPTIONS_INDEXES: ModelIndexDef[] = [
-  { collection: COLLECTION, spec: { userId: 1, status: 1, endDate: -1 }, options: { name: 'idx_usersub_user' } },
+  { collection: COLLECTION, spec: { user: 1, status: 1, endDate: -1 }, options: { name: 'idx_usersub_user' } },
   { collection: COLLECTION, spec: { zohoSubscriptionId: 1 }, options: { sparse: true, name: 'idx_usersub_zoho' } },
-  { collection: COLLECTION, spec: { subscriptionId: 1 }, options: { sparse: true, name: 'idx_usersub_subid' } },
+  { collection: COLLECTION, spec: { subscription: 1 }, options: { sparse: true, name: 'idx_usersub_subid' } },
 ];

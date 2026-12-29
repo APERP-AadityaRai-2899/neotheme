@@ -24,6 +24,7 @@ export const AgentEmbedVisitorSchema = z.object({
 export type AgentEmbedVisitorDoc = z.infer<typeof AgentEmbedVisitorSchema>;
 
 export const AGENT_EMBED_VISITORS_INDEXES: ModelIndexDef[] = [
+  { collection: COLLECTION, spec: { id: 1 }, options: { unique: true, sparse: true, name: 'uniq_embed_visitor_id' } },
   { collection: COLLECTION, spec: { agentId: 1, email: 1 }, options: { name: 'idx_embed_visitor' } },
   { collection: COLLECTION, spec: { lastSeenAt: -1 }, options: { name: 'idx_embed_last_seen' } },
 ];

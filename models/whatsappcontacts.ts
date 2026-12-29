@@ -25,7 +25,7 @@ export const WhatsappContactSchema = z.object({
   sendNewsletters: z.boolean(),
   isReplied: z.boolean(),
   externalIds: z.object({ dnum: z.string().optional(), cnum: z.string().optional(), pnum: z.string().optional() }).optional(),
-  isDeleted: z.boolean(),
+  digitalDelete: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

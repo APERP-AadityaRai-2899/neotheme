@@ -5,8 +5,8 @@ export const COLLECTION = 'usagecoupons' as const;
 
 export const UsageCouponSchema = z.object({
   _id: ObjectIdSchema,
-  userId: ObjectIdSchema,
-  couponId: ObjectIdSchema,
+  user: ObjectIdSchema,
+  coupon: ObjectIdSchema,
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -14,5 +14,5 @@ export const UsageCouponSchema = z.object({
 export type UsageCouponDoc = z.infer<typeof UsageCouponSchema>;
 
 export const USAGECOUPONS_INDEXES: ModelIndexDef[] = [
-  { collection: COLLECTION, spec: { couponId: 1, userId: 1 }, options: { name: 'idx_usagecoupon' } },
+  { collection: COLLECTION, spec: { coupon: 1, user: 1 }, options: { name: 'idx_usagecoupon' } },
 ];

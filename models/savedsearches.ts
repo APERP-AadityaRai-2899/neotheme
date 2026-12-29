@@ -6,8 +6,8 @@ export const COLLECTION = 'savedsearches' as const;
 export const SavedSearchSchema = z.object({
   _id: ObjectIdSchema,
   legacyId: z.string().optional(),
-  userId: z.union([ObjectIdSchema, z.string()]),
-  agentId: ObjectIdSchema.nullable().optional(),
+  user: z.union([ObjectIdSchema, z.string()]),
+  agent: ObjectIdSchema.nullable().optional(),
   sourceType: z.string().optional(),
   name: z.string(),
   filters: z.record(z.string(), z.unknown()),
@@ -24,6 +24,7 @@ export const SavedSearchSchema = z.object({
 export type SavedSearchDoc = z.infer<typeof SavedSearchSchema>;
 
 export const SAVEDSEARCHES_INDEXES: ModelIndexDef[] = [
+  { collection: COLLECTION, spec: { id: 1 }, options: { unique: true, sparse: true, name: 'uniq_saved_id' } },
   { collection: COLLECTION, spec: { userId: 1, updatedAt: -1 }, options: { name: 'idx_saved_user' } },
   { collection: COLLECTION, spec: { agentId: 1, updatedAt: -1 }, options: { name: 'idx_saved_agent' } },
 ];
