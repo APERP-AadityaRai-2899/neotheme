@@ -5,9 +5,9 @@ export const COLLECTION = 'adminsubscriptions' as const;
 
 export const AdminSubscriptionSchema = z.object({
   _id: ObjectIdSchema,
-  projectId: ObjectIdSchema,
-  userId: ObjectIdSchema.nullable().optional(),
-  builderId: ObjectIdSchema.nullable().optional(),
+  project: ObjectIdSchema,
+  user: ObjectIdSchema.nullable().optional(),
+  builder: ObjectIdSchema.nullable().optional(),
   projectTitle: z.string(),
   projectLocation: z.string(),
   userName: z.string().optional(),
@@ -15,6 +15,7 @@ export const AdminSubscriptionSchema = z.object({
   planName: z.string().optional(),
   price: z.number(),
   currency: z.string(),
+  currencySymbol: z.string(),
   specialOffer: z.boolean(),
   status: z.unknown(),
   subscriptionStatus: z.unknown().optional(),
@@ -30,7 +31,7 @@ export const AdminSubscriptionSchema = z.object({
   cancelSubscriptionByUserDate: z.date().optional(),
   subscriptionId: z.string().optional(),
   transactionId: z.string().optional(),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

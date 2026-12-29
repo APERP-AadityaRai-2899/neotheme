@@ -30,7 +30,7 @@ export const CouponSchema = z.object({
   usagePerPerson: z.number(),
   currentUses: z.number(),
   isEnabled: z.boolean(),
-  isDeleted: z.boolean(),
+  digitalDeleted: z.boolean(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
