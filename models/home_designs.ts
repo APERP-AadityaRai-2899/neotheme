@@ -80,6 +80,7 @@ export const HomeDesignSchema = z.object({
     virtualTourType: z.enum(['matterport', 'generic']).nullable().optional(),
     virtualTourCode: z.string().optional(),
     interactiveFloorplanUrl: z.string().optional(),
+    interactiveSitePlanEmbedUrl: z.string().optional(),
   }),
   availableHomesSectionTitle: z.string().optional(),
   availableUnits: z.array(AvailableUnitSchema),

@@ -17,6 +17,7 @@ export const UserSubscriptionSchema = z.object({
   finalPrice: z.number(),
   currency: z.string(),
   months: z.number(),
+  remainingDays: z.number().optional(),
   startDate: z.date().optional(),
   endDate: z.date().optional(),
   expiryDate: z.date().optional(),

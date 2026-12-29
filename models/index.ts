@@ -123,9 +123,22 @@ export { CarouselLogoSchema, type CarouselLogoDoc, CAROUSELLOGOS_INDEXES } from 
 export { YoutubeLogoSchema, type YoutubeLogoDoc, YOUTUBELOGOS_INDEXES } from './youtubelogos';
 export { VideoTutorialSchema, type VideoTutorialDoc, VIDEOTUTORIALS_INDEXES } from './videotutorials';
 
-// Domain F: Analytics & Outbox (2)
+// Domain F: Analytics, Outbox & Audit Logs (9)
 export { AnalyticsEventSchema, type AnalyticsEventDoc, ANALYTICS_EVENTS_INDEXES } from './analytics_events';
+export { AnalyticsAiLogSchema, type AnalyticsAiLogDoc, ANALYTICS_AI_LOG_INDEXES } from './analytics_ai_log';
 export { OutboxEventSchema, type OutboxEventDoc, OUTBOX_EVENTS_INDEXES } from './outbox_events';
+export { AdminPermissionAuditSchema, type AdminPermissionAuditDoc, ADMIN_PERMISSION_AUDIT_INDEXES } from './admin_permission_audit';
+export { ProjectDeleteAuditSchema, type ProjectDeleteAuditDoc, PROJECT_DELETE_AUDIT_INDEXES } from './project_delete_audit';
+
+// Domain G: Agent Referrals, Sales & Procuring Cause (4)
+export { AgentReferralCodeSchema, type AgentReferralCodeDoc, AGENT_REFERRAL_CODES_INDEXES } from './agent_referral_codes';
+export { AgentReferralRewardSchema, type AgentReferralRewardDoc, AGENT_REFERRAL_REWARDS_INDEXES } from './agent_referral_rewards';
+export {
+  AgentProcuringCauseExportSchema,
+  type AgentProcuringCauseExportDoc,
+  AGENT_PROCURING_CAUSE_EXPORTS_INDEXES,
+} from './agent_procuring_cause_exports';
+export { AgentSaleSchema, type AgentSaleDoc, AGENT_SALES_INDEXES } from './agent_sales';
 
 // Registry & Index Aggregates
 import type { z } from 'zod';
@@ -197,7 +210,14 @@ import { CarouselLogoSchema, CAROUSELLOGOS_INDEXES } from './carousellogos';
 import { YoutubeLogoSchema, YOUTUBELOGOS_INDEXES } from './youtubelogos';
 import { VideoTutorialSchema, VIDEOTUTORIALS_INDEXES } from './videotutorials';
 import { AnalyticsEventSchema, ANALYTICS_EVENTS_INDEXES } from './analytics_events';
+import { AnalyticsAiLogSchema, ANALYTICS_AI_LOG_INDEXES } from './analytics_ai_log';
 import { OutboxEventSchema, OUTBOX_EVENTS_INDEXES } from './outbox_events';
+import { AdminPermissionAuditSchema, ADMIN_PERMISSION_AUDIT_INDEXES } from './admin_permission_audit';
+import { ProjectDeleteAuditSchema, PROJECT_DELETE_AUDIT_INDEXES } from './project_delete_audit';
+import { AgentReferralCodeSchema, AGENT_REFERRAL_CODES_INDEXES } from './agent_referral_codes';
+import { AgentReferralRewardSchema, AGENT_REFERRAL_REWARDS_INDEXES } from './agent_referral_rewards';
+import { AgentProcuringCauseExportSchema, AGENT_PROCURING_CAUSE_EXPORTS_INDEXES } from './agent_procuring_cause_exports';
+import { AgentSaleSchema, AGENT_SALES_INDEXES } from './agent_sales';
 
 export const V2_COLLECTIONS = [
   'newprojects',
@@ -266,7 +286,14 @@ export const V2_COLLECTIONS = [
   'youtubelogos',
   'videotutorials',
   'analytics_events',
+  'analytics_ai_log',
   'outbox_events',
+  'admin_permission_audit',
+  'project_delete_audit',
+  'agent_referral_codes',
+  'agent_referral_rewards',
+  'agent_procuring_cause_exports',
+  'agent_sales',
 ] as const;
 
 export type V2CollectionName = (typeof V2_COLLECTIONS)[number];
@@ -279,6 +306,13 @@ export const NEW_V2_COLLECTIONS: readonly V2CollectionName[] = [
   'brokerage_activity_events',
   'builder_enterprise_invoices',
   'outbox_events',
+  'analytics_ai_log',
+  'admin_permission_audit',
+  'project_delete_audit',
+  'agent_referral_codes',
+  'agent_referral_rewards',
+  'agent_procuring_cause_exports',
+  'agent_sales',
 ];
 
 /** Collections expected empty prior to data migration or runtime writes. */
@@ -293,6 +327,13 @@ export const EMPTY_V2_COLLECTIONS: readonly V2CollectionName[] = [
   'agent_billing_invoices',
   'propertyfollowsubscriptions',
   'monetization_events',
+  'analytics_ai_log',
+  'admin_permission_audit',
+  'project_delete_audit',
+  'agent_referral_codes',
+  'agent_referral_rewards',
+  'agent_procuring_cause_exports',
+  'agent_sales',
 ];
 
 export const ALL_V2_INDEXES: ModelIndexDef[] = [
@@ -362,7 +403,14 @@ export const ALL_V2_INDEXES: ModelIndexDef[] = [
   ...YOUTUBELOGOS_INDEXES,
   ...VIDEOTUTORIALS_INDEXES,
   ...ANALYTICS_EVENTS_INDEXES,
+  ...ANALYTICS_AI_LOG_INDEXES,
   ...OUTBOX_EVENTS_INDEXES,
+  ...ADMIN_PERMISSION_AUDIT_INDEXES,
+  ...PROJECT_DELETE_AUDIT_INDEXES,
+  ...AGENT_REFERRAL_CODES_INDEXES,
+  ...AGENT_REFERRAL_REWARDS_INDEXES,
+  ...AGENT_PROCURING_CAUSE_EXPORTS_INDEXES,
+  ...AGENT_SALES_INDEXES,
 ];
 
 export const MODEL_SCHEMAS: Record<V2CollectionName, z.ZodTypeAny> = {
@@ -432,5 +480,12 @@ export const MODEL_SCHEMAS: Record<V2CollectionName, z.ZodTypeAny> = {
   youtubelogos: YoutubeLogoSchema,
   videotutorials: VideoTutorialSchema,
   analytics_events: AnalyticsEventSchema,
+  analytics_ai_log: AnalyticsAiLogSchema,
   outbox_events: OutboxEventSchema,
+  admin_permission_audit: AdminPermissionAuditSchema,
+  project_delete_audit: ProjectDeleteAuditSchema,
+  agent_referral_codes: AgentReferralCodeSchema,
+  agent_referral_rewards: AgentReferralRewardSchema,
+  agent_procuring_cause_exports: AgentProcuringCauseExportSchema,
+  agent_sales: AgentSaleSchema,
 };

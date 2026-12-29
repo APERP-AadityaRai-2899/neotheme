@@ -10,7 +10,7 @@ import {
 
 export const COLLECTION = 'newprojects' as const;
 
-export const ProjectCategorySchema = z.enum(['Community', 'Building', 'Scattered Lots']);
+export const ProjectCategorySchema = z.enum(['Community', 'Building', 'Single Home', 'Scattered Lots']);
 export const ProjectStatusSchema = z.enum(['pre_construction', 'under_construction', 'available_now']);
 export const ProjectReviewStatusSchema = z.enum(['default', 'pending', 'approved']);
 
@@ -27,6 +27,7 @@ export const ProjectPhaseSchema = z.object({
   galleryImageUrls: z.array(z.string()).default([]),
   sitePlanUrl: z.string().optional(),
   sitePlanFileName: z.string().optional(),
+  homeDesignsSectionName: z.string().optional(),
   floorPlanLineNames: z.array(z.string()).optional(),
   developmentAmenities: z.array(DevelopmentAmenitySchema).optional(),
   virtualTourType: z.string().optional(),
@@ -64,6 +65,7 @@ export const ProjectCollectionSchema = z.object({
   sitePlanImages: z.array(NamedImageSchema).optional(),
   floorPlanImages: z.array(NamedImageSchema).optional(),
   exteriorImages: z.array(NamedImageSchema).optional(),
+  availableUnits: z.array(z.record(z.string(), z.unknown())).optional(),
   videoEmbedUrl: z.string().optional(),
   virtualTourType: z.string().optional(),
   virtualTourCode: z.string().optional(),
@@ -89,7 +91,7 @@ export const NewProjectSchema = z.object({
   cityId: ObjectIdSchema.nullable().optional(),
   areaId: ObjectIdSchema.nullable().optional(),
 
-  location: GeoLocationSchema,
+  location: GeoLocationSchema.extend({ area: z.string().optional() }),
   mapConfig: z
     .object({
       lat: z.number().optional(),
@@ -184,6 +186,9 @@ export const NewProjectSchema = z.object({
   sourceUrl: z.string().optional(),
   officialWebsiteUrl: z.string().optional(),
   publicProjectUrl: z.string().optional(),
+  publicFloorPlanUrl: z.string().optional(),
+  lastSaveCollectionsUpdatedCount: z.number().nullable().optional(),
+  lastSaveHomeDesignsUpdatedCount: z.number().nullable().optional(),
   externalIds: z.object({
     legacyNeo1ProjectType: z.number().optional(),
     dnum: z.string().optional(),

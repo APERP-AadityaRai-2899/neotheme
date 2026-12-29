@@ -11,6 +11,8 @@ export const BuilderTemplateSchema = z.object({
   website: z.string().optional(),
   phoneNumber: z.string().optional(),
   projectManagerId: ObjectIdSchema.optional(),
+  builderId: ObjectIdSchema.nullable().optional(),
+  branded: z.boolean().default(true),
   address: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),

@@ -12,6 +12,8 @@ export const CouponSchema = z.object({
   discount: z.number().optional(),
   months: z.number().optional(),
   agentPlanId: z.string().optional(),
+  billing: z.enum(['monthly', 'yearly']).nullable().optional(),
+  includedStates: z.array(z.string()).optional(),
   packageId: z.union([ObjectIdSchema, z.string()]).optional(),
   areaId: z.union([ObjectIdSchema, z.string()]).optional(),
   source: z.string().optional(),
