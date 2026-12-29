@@ -6,8 +6,8 @@ export const ObjectIdSchema = z.instanceof(ObjectId);
 export const LocalizedTextSchema = z.record(z.string(), z.string());
 
 export const GeoLocationSchema = z.object({
-  type: z.literal('Point'),
-  coordinates: z.tuple([z.number(), z.number()]),
+  type: z.literal('Point').optional(),
+  coordinates: z.tuple([z.number(), z.number()]).optional(),
   formattedAddress: z.string(),
   city: z.string(),
   county: z.string().optional(),
