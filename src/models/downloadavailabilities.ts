@@ -1,0 +1,55 @@
+import { Schema, model, models, type Model, type Types } from 'mongoose';
+
+export const COLLECTION = 'downloadavailabilities' as const;
+
+export interface DownloadAvailability {
+  _id: Types.ObjectId;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  project?: Types.ObjectId | null;
+  projectTitle?: string;
+  builder?: Types.ObjectId | null;
+  agent?: Types.ObjectId | null;
+  projectManager?: Types.ObjectId | null;
+  premium: boolean;
+  isAgent: boolean;
+  isIframe: boolean;
+  isLanding: boolean;
+  sourcePath?: string;
+  eventType?: string;
+  digitalDelete: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export const DownloadAvailabilitySchema = new Schema<DownloadAvailability>(
+  {
+    firstName: { type: String, required: true },
+    lastName: { type: String, required: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    phone: { type: String },
+    project: { type: Schema.Types.ObjectId, ref: 'NewProject', default: null },
+    projectTitle: { type: String },
+    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    agent: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    projectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    premium: { type: Boolean, default: false, required: true },
+    isAgent: { type: Boolean, default: false, required: true },
+    isIframe: { type: Boolean, default: false, required: true },
+    isLanding: { type: Boolean, default: false, required: true },
+    sourcePath: { type: String },
+    eventType: { type: String },
+    digitalDelete: { type: Boolean, default: false, required: true },
+  },
+  { timestamps: true, collection: COLLECTION },
+);
+
+DownloadAvailabilitySchema.index({ project: 1, createdAt: -1 }, { name: 'idx_dl_project' });
+DownloadAvailabilitySchema.index({ agent: 1, createdAt: -1 }, { name: 'idx_dl_agent' });
+DownloadAvailabilitySchema.index({ email: 1 }, { name: 'idx_dl_email' });
+
+export const DownloadAvailabilityModel =
+  (models.DownloadAvailability as Model<DownloadAvailability>) ||
+  model<DownloadAvailability>('DownloadAvailability', DownloadAvailabilitySchema);
