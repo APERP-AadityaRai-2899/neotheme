@@ -25,10 +25,10 @@
 ## 2. Users, Auth, Brokerages & Legal
 - **`users`**:
   - `{ emailLower: 1 }` (`unique: true`, partial `{ isDeleted: false, emailLower: { $gt: "" } }`)
-  - `{ role: 1, isDeleted: 1, createdAt: -1 }`
-  - `{ "agentProfile.landingUniqueCode": 1 }` (`sparse: true`)
+  - `{ userType: 1, isDeleted: 1, createdAt: -1 }`
+  - `{ landingUniqueCode: 1 }` (`sparse: true`)
+  - `{ builderId: 1 }` (`sparse: true`)
   - `{ "sso.provider": 1, "sso.loginId": 1 }` (`sparse: true`)
-  - `{ "nhcProfile.builderId": 1 }` (`sparse: true`)
 - **`email_verification_tokens`**, **`password_reset_tokens`**, **`embedAuthCodes`**: `{ tokenHash: 1 }` / `{ codeHash: 1 }` (`unique`), `{ expiresAt: 1 }` (TTL `0s`)
 - **`neo2_sessions`**: `{ tokenHash: 1 }` (`unique`), `{ userId: 1 }`, `{ expiresAt: 1 }` (TTL `0s`)
 - **`brokerages`**: `{ status: 1 }`, `{ codeId: 1 }` (`sparse: true`)

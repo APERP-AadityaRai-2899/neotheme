@@ -127,19 +127,15 @@ Table users {
   _id objectId [pk]
   email string
   emailLower string [unique]
-  role string [note: 'super_admin | admin | project_manager | builder | nhc | broker | agent | buyer']
+  userType string [note: 'super_admin | admin | project_manager | builder | nhc | broker | agent | buyer']
   firstName string
   lastName string
   phone string
   companyName string
+  builderId objectId [ref: > users._id]
+  landingUniqueCode string
   isEmailVerified boolean
-  isBlocked boolean
   isDeleted boolean
-  builderProfile json
-  pmPermissions json
-  nhcProfile json [note: 'builderId -> users._id, assignedProjectIds[]']
-  agentProfile json
-  buyerProfile json
   sso json [note: 'ORRA / Miami / Stellar optional subdoc']
   createdAt date
   updatedAt date
