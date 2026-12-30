@@ -2,14 +2,21 @@ import { Schema, model, models, type Model, type Types } from 'mongoose';
 
 export const COLLECTION = 'agentbrokerimports' as const;
 
-export const BROKER_IMPORT_STATUSES = ['Pending', 'Processing', 'Completed', 'Failed'] as const;
+export const BROKER_IMPORT_STATUSES = ['Pending', 'Processing', 'Completed', 'Partial', 'Failed'] as const;
 export type BrokerImportStatus = (typeof BROKER_IMPORT_STATUSES)[number];
 
 export interface ImportedAgentRow {
+  _id?: Types.ObjectId;
   email: string;
   user?: Types.ObjectId;
   status: string;
   error?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  source?: string;
+  welcomeEmailSent?: boolean;
+  welcomeEmailSentAt?: Date;
 }
 
 export interface AgentBrokerImportConfig {
@@ -38,15 +45,18 @@ export interface AgentBrokerImport {
   updatedAt: Date;
 }
 
-const ImportedAgentRowSchema = new Schema<ImportedAgentRow>(
-  {
-    email: { type: String, required: true, trim: true, lowercase: true },
-    user: { type: Schema.Types.ObjectId, ref: 'User' },
-    status: { type: String, required: true },
-    error: { type: String },
-  },
-  { _id: false },
-);
+const ImportedAgentRowSchema = new Schema<ImportedAgentRow>({
+  email: { type: String, required: true, trim: true, lowercase: true },
+  user: { type: Schema.Types.ObjectId, ref: 'User' },
+  status: { type: String, required: true },
+  error: { type: String },
+  firstName: { type: String },
+  lastName: { type: String },
+  phone: { type: String },
+  source: { type: String },
+  welcomeEmailSent: { type: Boolean },
+  welcomeEmailSentAt: { type: Date },
+});
 
 const AgentBrokerImportConfigSchema = new Schema<AgentBrokerImportConfig>(
   {

@@ -229,7 +229,7 @@ export const SearchFiltersSchema = new Schema<SearchFilters>(
     county: { type: String },
     community: { type: String },
     floorPlan: { type: String },
-    listingType: { type: String },
+    listingType: { type: String },//for sale, under construction, move-in 
     priceMin: { type: String },
     priceMax: { type: String },
     bedsMin: { type: String },

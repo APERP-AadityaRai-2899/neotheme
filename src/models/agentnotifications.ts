@@ -43,10 +43,11 @@ export interface AgentNotificationMeta {
   searchView?: string;
   homeType?: string | null;
   q?: string | null;
+  ai?: string | null;
   origin?: string;
   sessionId?: string;
   dwellMs?: number;
-  resultCounts?: ResultCounts;
+  resultCounts?: ResultCounts; //in this there are total floor plans, new construction , quick-move-in
   filtersSnapshot?: SearchFilters;
 }
 
@@ -102,6 +103,7 @@ const AgentNotificationMetaSchema = new Schema<AgentNotificationMeta>(
     searchView: { type: String },
     homeType: { type: String, default: null },
     q: { type: String, default: null },
+    ai: { type: String, default: null },
     origin: { type: String },
     sessionId: { type: String },
     dwellMs: { type: Number },
