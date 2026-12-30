@@ -49,6 +49,7 @@ export const DownloadAvailabilitySchema = new Schema<DownloadAvailability>(
 DownloadAvailabilitySchema.index({ project: 1, createdAt: -1 }, { name: 'idx_dl_project' });
 DownloadAvailabilitySchema.index({ agent: 1, createdAt: -1 }, { name: 'idx_dl_agent' });
 DownloadAvailabilitySchema.index({ email: 1 }, { name: 'idx_dl_email' });
+DownloadAvailabilitySchema.index({ digitalDelete: 1 }, { name: 'idx_dl_deleted' });
 
 export const DownloadAvailabilityModel =
   (models.DownloadAvailability as Model<DownloadAvailability>) ||

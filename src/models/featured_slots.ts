@@ -32,6 +32,7 @@ export interface FeaturedSlot {
   emailSent7Day: boolean;
   expiryAlertKey?: string;
   auditLog: FeaturedSlotAudit[];
+  digitalDelete: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,12 +64,15 @@ export const FeaturedSlotSchema = new Schema<FeaturedSlot>(
     emailSent7Day: { type: Boolean, default: false, required: true },
     expiryAlertKey: { type: String },
     auditLog: { type: [FeaturedSlotAuditSchema], default: [] },
+    digitalDelete: { type: Boolean, default: false, required: true },
   },
   { timestamps: true, collection: COLLECTION },
 );
 
 FeaturedSlotSchema.index({ status: 1, toDate: 1 }, { name: 'idx_fs_status_to' });
 FeaturedSlotSchema.index({ project: 1 }, { name: 'idx_fs_project' });
+FeaturedSlotSchema.index({ status: 1, type: 1, slotIndex: 1 }, { name: 'idx_fs_status_type_slot' });
+FeaturedSlotSchema.index({ digitalDelete: 1 }, { name: 'idx_fs_deleted' });
 
 export const FeaturedSlotModel =
   (models.FeaturedSlot as Model<FeaturedSlot>) ||
