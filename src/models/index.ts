@@ -53,9 +53,7 @@ export {
   type ProjectAboutCity,
   type ProjectLegacyMeta,
   type SupportedLanguageMeta,
-  type ProjectUploadedMedia,
   type FeedFieldChange,
-  type HortonNewProjectMeta,
 } from './newprojects';
 export {
   HomeDesignModel,

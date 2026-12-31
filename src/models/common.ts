@@ -66,8 +66,10 @@ export interface PlanimetryTag {
 }
 
 export interface LegacyMediaImage {
+  _id?: Types.ObjectId;
   original: string;
   large?: string;
+  name?: string;
   isDefault?: boolean;
   tags?: PlanimetryTag[];
 }
@@ -238,19 +240,22 @@ export const PlanimetryTagSchema = new Schema<PlanimetryTag>(
   { _id: false },
 );
 
-export const LegacyMediaImageSchema = new Schema<LegacyMediaImage>(
-  {
-    original: { type: String, required: true },
-    large: { type: String },
-    isDefault: { type: Boolean },
-    tags: { type: [PlanimetryTagSchema], default: undefined },
-  },
-  { _id: false },
-);
+export const LegacyMediaImageSchema = new Schema<LegacyMediaImage>({
+  original: { type: String, required: true },
+  large: { type: String },
+  name: { type: String },
+  isDefault: { type: Boolean },
+  tags: { type: [PlanimetryTagSchema], default: undefined },
+});
 
 export const EmbeddedLegacyLocationSchema = new Schema<EmbeddedLegacyLocation>(
   {
     location: { type: String },
+    type: { type: String },
+    city: { type: String },
+    state: { type: String },
+    country: { type: String },
+    zipCode: { type: String },
     coordinates: { type: [Number], default: undefined },
     lat: { type: Number },
     lng: { type: Number },

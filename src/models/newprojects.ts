@@ -41,27 +41,27 @@ export type SalesCenterDay = (typeof SALES_CENTER_DAYS)[number];
 export interface ProjectPhase { // legacy: newprojects.zone[] | neo_admin_payload.projectPhases[]
   id: string; // legacy: zone[]._id | projectPhases[].id
   name: string; // legacy: zone[].title | projectPhases[].name
-  slug?: string;
+  slug?: string; // legacy: zone[].zoneSlugTitle
   status?: ProjectStatus; // legacy: zone[].status (0 = UnderConstruction, 1 = PreConstruction, 2 = AvailableNow)
   descriptions: LocalizedText; // legacy: zone[].descriptionEN..ZH
   isSoldOut: boolean; // legacy: zone[].soldOut
   isAmenity: boolean; // legacy: zone[].isAmenity
   hideHomeDesigns: boolean;
-  heroImageUrl?: string;
-  galleryImageUrls: string[]; // legacy: zone[].images[].original
-  sitePlanUrl?: string; // legacy: zone[].planimetry[].original
+  images: LegacyMediaImage[]; // legacy: zone[].images[]
+  planimetry?: LegacyMediaImage; // legacy: zone[].planimetry
   sitePlanFileName?: string;
   homeDesignsSectionName?: string;
   floorPlanLineNames?: string[];
-  developmentAmenities?: DevelopmentAmenity[];
+  developmentAmenities?: DevelopmentAmenity[]; // legacy: zone[].amenities[]
   virtualTourType?: VirtualTourType;
-  virtualTourCode?: string;
-  videoEmbedUrl?: string; // legacy: zone[].embededVideoLink
-  interactiveSitePlanEmbedUrl?: string; // legacy: zone[].interactiveSitePlan
-  planimetryTags?: PlanimetryTag[]; // legacy: zone[].planimetry[].tags
+  virtualTour?: string; // legacy: zone[].virtualTour
+  mVirtualTour?: string; // legacy: zone[].mVirtualTour
+  embededVideoLink?: string; // legacy: zone[].embededVideoLink
+  interactiveSitePlan?: string; // legacy: zone[].interactiveSitePlan
   buildingCount?: number; // legacy: zone[].building
   expectedCompletionDate?: Date | string | null; // legacy: zone[].date
-  videoUrls?: string[]; // legacy: zone[].video[].original & zone[].videoLink[]
+  video?: unknown[]; // legacy: zone[].video[]
+  videoLink?: string[]; // legacy: zone[].videoLink[]
 }
 
 export interface ProjectCollectionAvailableUnit {
@@ -95,8 +95,9 @@ export interface ProjectCollection { // legacy: newprojects.level2Residences[] |
   descriptions: LocalizedText; // legacy: description, descriptionEN..ZH
   status?: ProjectStatus;
   propertyType?: string; // legacy: type | type.value
-  totalUnits?: number;
-  soldUnits?: number;
+  totalUnits?: number; // legacy: zone[].residences[].totalUnit
+  soldUnits?: number; // legacy: zone[].residences[].unitsSold
+  unitsAvailable?: number; // legacy: zone[].residences[].unitsAvailable
   bedsMin?: number; // legacy: numberOfBeds | bedsMin
   bedsMax?: number; // legacy: maxNumberOfBeds | bedsMax
   bathMin?: number; // legacy: bath | bathMin
@@ -104,30 +105,34 @@ export interface ProjectCollection { // legacy: newprojects.level2Residences[] |
   garageMin?: number; // legacy: carGarage | garageMin
   garageMax?: number; // legacy: maxCarGarage | garageMax
   price?: number;
+  specialOffer?: number; // legacy: zone[].residences[].specialOffer
+  specialOfferEndDate?: Date | null; // legacy: zone[].residences[].specialOfferEndDate
+  side?: number | null; // legacy: zone[].residences[].side
+  cnum?: string; // legacy: zone[].residences[].cnum
   areaFrom?: number; // legacy: totalArea | areaFrom
   soldOut?: boolean;
   showOnProjectPage?: boolean; // legacy: isShowProject | showOnProjectPage
   quickMoveIn?: boolean; // legacy: isQuickMoveIn | quickMoveIn
   manualOverride?: boolean;
   homeFeatures?: string[]; // legacy: 30 boolean feature flags -> string[] keys
-  heroImageUrl?: string;
-  galleryImageUrls?: string[]; // legacy: images[].original
-  sitePlanUrl?: string; // legacy: planimetry[0].original | sitePlanUrl
+  amenities?: DevelopmentAmenity[]; // legacy: zone[].residences[].amenities[]
+  images?: LegacyMediaImage[]; // legacy: images[] with variants & planimetry tags or its use to show the gallary images
+  exteriorImages?: NamedImage[]; // legacy: exteriorImages[]
+  planimetry?: LegacyMediaImage[]; // legacy: planimetry[]
   sitePlanFileName?: string;
-  sitePlanImages?: NamedImage[]; // legacy: level2Residences[].planimetry[]
-  floorPlanImages?: NamedImage[];
-  exteriorImages?: NamedImage[];
   availableUnits?: ProjectCollectionAvailableUnit[]; // legacy: units[] | availableUnits[]
-  videoEmbedUrl?: string; // legacy: embededVideoLink | videoEmbedUrl
+  embededVideoLink?: string; // legacy: embededVideoLink
+  video?: unknown[]; // legacy: zone[].residences[].video[]
+  videoLink?: string[]; // legacy: zone[].residences[].videoLink[]
   virtualTourType?: VirtualTourType;
-  virtualTourCode?: string; // legacy: virtualTour | mVirtualTour
+  virtualTour?: string; // legacy: virtualTour
+  mVirtualTour?: string; // legacy: mVirtualTour
   releaseDate?: Date | string | null; // legacy: residenceDate | buildingDate
   location?: EmbeddedLegacyLocation; // legacy: embedded residence/collection location
-  logoUrl?: string; // legacy: logo.original
+  logo?: LegacyMediaImage; // legacy: logo
   propertyTypeKey?: number; // legacy: type.key
   isAmenity?: boolean; // legacy: isAmenity
   legacyZones?: string[]; // legacy: zones[]
-  images?: LegacyMediaImage[]; // legacy: images[] with variants & planimetry tags
 }
 
 export interface ProjectDocumentFile {
@@ -223,18 +228,6 @@ export interface SupportedLanguageMeta { // legacy: newprojects.supportedLanguag
   isChecked: boolean;
 }
 
-export interface ProjectUploadedMedia { // legacy: newprojects.neoUploadedMedia[]
-  url: string;
-  s3Key?: string | null;
-  downloadFilename?: string | null;
-  folder?: string | null;
-  mediaType?: string | null;
-  homeDesignId?: string | null;
-  purpose?: string | null;
-  originalFilename?: string | null;
-  uploadedAt?: Date | string | null;
-}
-
 export interface FeedFieldChange { // legacy: neo_admin_payload.feedFieldChanges[]
   at: Date | string;
   by?: string | null;
@@ -244,16 +237,6 @@ export interface FeedFieldChange { // legacy: neo_admin_payload.feedFieldChanges
   field: string;
   from?: unknown;
   to?: unknown;
-}
-
-export interface HortonNewProjectMeta { // legacy: neo_admin_payload.hortonNewProject
-  feedSha256?: string;
-  draftedAt?: Date | string | null;
-  needsReview?: string[];
-  coordinatesSource?: string | null;
-  reviewed?: boolean;
-  reviewedAt?: Date | string | null;
-  reviewedBy?: string | null;
 }
 
 export interface NewProject {
@@ -267,7 +250,6 @@ export interface NewProject {
   isVisible: boolean; // legacy: isProjectVisiable | neo_admin_payload.visibleOnSite
   isOnline: boolean; // legacy: isProjectOnline
   digitalDelete: boolean; // legacy: digitalDelete
-
   builder?: Types.ObjectId | null; // legacy: builder -> users._id
   builderName: string; // derived from builder user or neo_admin_payload.builderName
   owner?: Types.ObjectId | null; // legacy: owner -> users._id
@@ -279,26 +261,22 @@ export interface NewProject {
   followers?: Types.ObjectId[]; // legacy: followers[] -> users._id
 
   location: GeoLocation & { area?: string; zipCode1?: string; zipCode2?: number | string }; // legacy: location (formattedAddress <- location.location, stateCode <- stateName | listStateCode)
-  mapConfig?: {
-    lat?: number;
-    lng?: number;
-    zoom?: number;
-    embedUrl?: string; // legacy: neo_admin_payload.mapEmbedUrl | interactiveMapLink
-  };
+  mapLat?: number;
+  mapLng?: number;
+  mapZoom?: number;
+  interactiveMapLink?: string; // legacy: neo_admin_payload.mapEmbedUrl | interactiveMapLink
 
-  specsSummary?: {
-    startingPrice?: number; // legacy: neo_admin_payload.projectStartingPrice
-    priceMin?: number; // legacy: neo_admin_payload.priceMin
-    priceMax?: number; // legacy: neo_admin_payload.priceMax
-    floors?: number; // legacy: floors
-    totalAreaSqft?: number; // legacy: totalArea
-    totalUnits?: number; // legacy: totalUnit
-    soldUnits?: number; // legacy: unitsSold
-    availableUnits?: number;
-    hideSoldUnits: boolean; // legacy: isHideSoldUnit
-    showSalesProgress: boolean;
-    expectedCompletion?: string; // legacy: date | neo_admin_payload.expectedCompletionDate
-  };
+  projectStartingPrice?: number; // legacy: neo_admin_payload.projectStartingPrice
+  priceMin?: number; // legacy: neo_admin_payload.priceMin
+  priceMax?: number; // legacy: neo_admin_payload.priceMax
+  floors?: number; // legacy: floors
+  totalArea?: number; // legacy: totalArea
+  totalUnit?: number; // legacy: totalUnit
+  unitsSold?: number; // legacy: unitsSold
+  availableUnits?: number;
+  isHideSoldUnit: boolean; // legacy: isHideSoldUnit
+  showSalesProgress: boolean;
+  expectedCompletionDate?: string; // legacy: date | neo_admin_payload.expectedCompletionDate
   isShortTerm: boolean; // legacy: isShortTerm
   isEb5Approved: boolean; // legacy: isEb5Approved
   is55Plus?: boolean; // legacy: is55Plus | is_55_plus | neo_admin_payload.is55Plus
@@ -317,39 +295,34 @@ export interface NewProject {
   supportLanguages: string[]; // legacy: supportedLanguage[]
   supportedLanguagesMeta?: SupportedLanguageMeta[]; // legacy: supportedLanguage1[]
 
-  media: {
-    heroImageUrl?: string; // legacy: picture.original | picture.large
-    logoUrl?: string; // legacy: logo.original | neo_admin_payload.developerLogoUrl
-    galleryImageUrls: string[]; // legacy: images[].original | neo_admin_payload.projectGalleryImageUrls
-    planimetryUrl?: string; // legacy: planimetry.original
-    planimetryTags?: PlanimetryTag[]; // legacy: planimetry.tags[]
-    legacyImages?: LegacyMediaImage[]; // legacy: images[] with large/isDefault/tags metadata
-    sitePlanUrl?: string; // legacy: interactiveSitePlan | neo_admin_payload.sitePlanUrl
-    sitePlanFileName?: string; // legacy: neo_admin_payload.sitePlanFileName
-    buildingFloorPlans?: NamedImage[]; // legacy: neo_admin_payload.buildingFloorPlans
-    videoBannerUrl?: string; // legacy: premiumVideoURL | neo_admin_payload.videoBannerUrl
-    videoEmbedUrl?: string; // legacy: embededVideoLink | neo_admin_payload.videoEmbedUrl
-    videoUrls: string[]; // legacy: video[].original | videoLink[]
-    virtualTourType?: VirtualTourType; // legacy: neo_admin_payload.virtualTourType ('matterport'|'panoramic_map'|'generic')
-    virtualTourCode?: string; // legacy: virtualTour | neo_admin_payload.virtualTourCode
-    virtualTourMatterport?: string; // legacy: mVirtualTour | neo_admin_payload.virtualTourCodeMatterport
-    virtualTourPanoramicMap?: string; // legacy: panoramicMap | neo_admin_payload.virtualTourCodePanoramicMap
-    virtualTourGeneric?: string; // legacy: neo_admin_payload.virtualTourCodeGeneric
-  };
+  picture?: LegacyMediaImage; // legacy: picture
+  logo?: LegacyMediaImage; // legacy: logo
+  images: LegacyMediaImage[]; // legacy: images[]
+  planimetry?: LegacyMediaImage; // legacy: planimetry
+  interactiveSitePlan?: string; // legacy: interactiveSitePlan
+  sitePlanFileName?: string;
+  buildingFloorPlans?: NamedImage[];
+  premiumVideoURL?: string; // legacy: premiumVideoURL
+  embededVideoLink?: string; // legacy: embededVideoLink
+  video: unknown[]; // legacy: video[]
+  videoLink: string[]; // legacy: videoLink[]
+  virtualTourType?: VirtualTourType;
+  virtualTourCode?: string;
+  virtualTour?: string; // legacy: virtualTour
+  mVirtualTour?: string; // legacy: mVirtualTour
+  panoramicMap?: string; // legacy: panoramicMap
 
   developmentAmenities: DevelopmentAmenity[]; // legacy: amenities[] (status: 1=Completed, 0|2=ComingSoon) | neo_admin_payload.developmentAmenities
   documentSections: ProjectDocumentSection[]; // legacy: documents[] | neo_admin_payload.documentSections[]
   agentDocuments: ProjectAgentDocument[]; // legacy: agentDocuments[]
 
-  salesContact: {
-    contactPersonName?: string; // legacy: salesPersonName | salesOfficeAgent
-    email?: string; // legacy: builderEmail
-    phone?: string; // legacy: builderPhone
-    phoneCountryCode?: string; // legacy: builderPhoneCode
-    whatsapp?: string; // legacy: builderWhatsapp
-    whatsappCountryCode?: string; // legacy: builderWhatsappCode
-    hours?: string; // legacy: salesOfficeHours
-  };
+  salesPersonName?: string; // legacy: salesPersonName | salesOfficeAgent
+  builderEmail?: string; // legacy: builderEmail
+  builderPhone?: string; // legacy: builderPhone
+  builderPhoneCode?: string; // legacy: builderPhoneCode
+  builderWhatsapp?: string; // legacy: builderWhatsapp
+  builderWhatsappCode?: string; // legacy: builderWhatsappCode
+  salesOfficeHours?: string; // legacy: salesOfficeHours
   salesCenter?: SalesCenter; // legacy: neo_admin_payload.salesCenter
   forAgentsOnly?: ForAgentsOnly; // legacy: neo_admin_payload.forAgentsOnly
   promotions: ProjectPromotion[]; // legacy: promotions[]
@@ -385,10 +358,8 @@ export interface NewProject {
     sourceCommunityId?: string; // legacy: communityKey
   };
   legacyMeta?: ProjectLegacyMeta;
-  neoUploadedMedia?: ProjectUploadedMedia[]; // legacy: newprojects.neoUploadedMedia[]
   feedFieldChanges?: FeedFieldChange[]; // legacy: neo_admin_payload.feedFieldChanges[]
   needsReview?: string[]; // legacy: neo_admin_payload.needsReview[]
-  hortonNewProject?: HortonNewProjectMeta; // legacy: neo_admin_payload.hortonNewProject
   lastHortonSyncAt?: Date | null; // legacy: neo_admin_payload.lastHortonSyncAt
   referenceUrl?: string | null; // legacy: neo_admin_payload.referenceUrl
   descriptionSource?: string; // legacy: neo_admin_payload.descriptionSource
@@ -436,21 +407,21 @@ const ProjectPhaseSchema = new Schema<ProjectPhase>(
     isSoldOut: { type: Boolean, default: false },
     isAmenity: { type: Boolean, default: false },
     hideHomeDesigns: { type: Boolean, default: false },
-    heroImageUrl: { type: String },
-    galleryImageUrls: { type: [String], default: [] },
-    sitePlanUrl: { type: String },
+    images: { type: [LegacyMediaImageSchema], default: [] },
+    planimetry: { type: LegacyMediaImageSchema },
     sitePlanFileName: { type: String },
     homeDesignsSectionName: { type: String },
     floorPlanLineNames: { type: [String] },
     developmentAmenities: { type: [DevelopmentAmenitySchema] },
     virtualTourType: { type: String, enum: VIRTUAL_TOUR_TYPES },
-    virtualTourCode: { type: String },
-    videoEmbedUrl: { type: String },
-    interactiveSitePlanEmbedUrl: { type: String },
-    planimetryTags: { type: [PlanimetryTagSchema], default: [] },
+    virtualTour: { type: String },
+    mVirtualTour: { type: String },
+    embededVideoLink: { type: String },
+    interactiveSitePlan: { type: String },
     buildingCount: { type: Number },
     expectedCompletionDate: { type: Schema.Types.Mixed, default: null },
-    videoUrls: { type: [String], default: [] },
+    video: { type: [Schema.Types.Mixed], default: [] },
+    videoLink: { type: [String], default: [] },
   },
   { _id: false },
 );
@@ -479,24 +450,24 @@ const ProjectCollectionSchema = new Schema<ProjectCollection>(
     quickMoveIn: { type: Boolean },
     manualOverride: { type: Boolean },
     homeFeatures: { type: [String] },
-    heroImageUrl: { type: String },
-    galleryImageUrls: { type: [String] },
-    sitePlanUrl: { type: String },
-    sitePlanFileName: { type: String },
-    sitePlanImages: { type: [NamedImageSchema] },
-    floorPlanImages: { type: [NamedImageSchema] },
+    amenities: { type: [DevelopmentAmenitySchema] },
+    images: { type: [LegacyMediaImageSchema], default: [] },
     exteriorImages: { type: [NamedImageSchema] },
+    planimetry: { type: [LegacyMediaImageSchema] },
+    sitePlanFileName: { type: String },
     availableUnits: { type: [ProjectCollectionAvailableUnitSchema] },
-    videoEmbedUrl: { type: String },
+    embededVideoLink: { type: String },
+    video: { type: [Schema.Types.Mixed] },
+    videoLink: { type: [String] },
     virtualTourType: { type: String, enum: VIRTUAL_TOUR_TYPES },
-    virtualTourCode: { type: String },
+    virtualTour: { type: String },
+    mVirtualTour: { type: String },
     releaseDate: { type: Schema.Types.Mixed, default: null },
     location: { type: EmbeddedLegacyLocationSchema },
-    logoUrl: { type: String },
+    logo: { type: LegacyMediaImageSchema },
     propertyTypeKey: { type: Number },
     isAmenity: { type: Boolean },
     legacyZones: { type: [String], default: [] },
-    images: { type: [LegacyMediaImageSchema], default: [] },
   },
   { _id: false },
 );
@@ -526,8 +497,7 @@ const ProjectAgentDocumentSchema = new Schema<ProjectAgentDocument>(
     name: { type: String, required: true },
     fileType: { type: String },
     tabTitle: { type: String },
-  },
-  { _id: false },
+  }
 );
 
 const SalesCenterDayRowSchema = new Schema<SalesCenterDayRow>(
@@ -628,11 +598,11 @@ const ProjectLocationSchema = new Schema(
 
 const ProjectAboutCitySchema = new Schema<ProjectAboutCity>(
   {
+    _id?: Types.ObjectId;
     title: { type: String },
     descriptions: { type: LocalizedTextSchema },
     images: { type: [NamedImageSchema], default: [] },
-  },
-  { _id: false },
+  }
 );
 
 const ProjectLegacyMetaSchema = new Schema<ProjectLegacyMeta>(
@@ -648,23 +618,7 @@ const SupportedLanguageMetaSchema = new Schema<SupportedLanguageMeta>(
   {
     name: { type: String, required: true },
     isChecked: { type: Boolean, default: false, required: true },
-  },
-  { _id: false },
-);
-
-const ProjectUploadedMediaSchema = new Schema<ProjectUploadedMedia>(
-  {
-    url: { type: String, required: true },
-    s3Key: { type: String, default: null },
-    downloadFilename: { type: String, default: null },
-    folder: { type: String, default: null },
-    mediaType: { type: String, default: null },
-    homeDesignId: { type: String, default: null },
-    purpose: { type: String, default: null },
-    originalFilename: { type: String, default: null },
-    uploadedAt: { type: Schema.Types.Mixed, default: null },
-  },
-  { _id: false },
+  }
 );
 
 const FeedFieldChangeSchema = new Schema<FeedFieldChange>(
@@ -681,18 +635,6 @@ const FeedFieldChangeSchema = new Schema<FeedFieldChange>(
   { _id: false },
 );
 
-const HortonNewProjectMetaSchema = new Schema<HortonNewProjectMeta>(
-  {
-    feedSha256: { type: String },
-    draftedAt: { type: Schema.Types.Mixed, default: null },
-    needsReview: { type: [String], default: [] },
-    coordinatesSource: { type: String, default: null },
-    reviewed: { type: Boolean },
-    reviewedAt: { type: Schema.Types.Mixed, default: null },
-    reviewedBy: { type: String, default: null },
-  },
-  { _id: false },
-);
 
 export const NewProjectSchema = new Schema<NewProject>(
   {
@@ -709,7 +651,7 @@ export const NewProjectSchema = new Schema<NewProject>(
     builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     builderName: { type: String, required: true },
     owner: { type: Schema.Types.ObjectId, ref: 'User', default: null },
-    createdByProjectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    createdByProjectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null },//manager in old schema
     managers: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     city: { type: Schema.Types.ObjectId, ref: 'City', default: null },
     area: { type: Schema.Types.ObjectId, ref: 'Area', default: null },
@@ -717,26 +659,22 @@ export const NewProjectSchema = new Schema<NewProject>(
     followers: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
 
     location: { type: ProjectLocationSchema, required: true },
-    mapConfig: {
-      lat: { type: Number },
-      lng: { type: Number },
-      zoom: { type: Number },
-      embedUrl: { type: String },
-    },
+    mapLat: { type: Number },
+    mapLng: { type: Number },
+    mapZoom: { type: Number },
+    interactiveMapLink: { type: String },
 
-    specsSummary: {
-      startingPrice: { type: Number },
-      priceMin: { type: Number },
-      priceMax: { type: Number },
-      floors: { type: Number },
-      totalAreaSqft: { type: Number },
-      totalUnits: { type: Number },
-      soldUnits: { type: Number },
-      availableUnits: { type: Number },
-      hideSoldUnits: { type: Boolean, default: false },
-      showSalesProgress: { type: Boolean, default: false },
-      expectedCompletion: { type: String },
-    },
+    projectStartingPrice: { type: Number },
+    priceMin: { type: Number },
+    priceMax: { type: Number },
+    floors: { type: Number },
+    totalArea: { type: Number },
+    totalUnit: { type: Number },
+    unitsSold: { type: Number },
+    availableUnits: { type: Number },
+    isHideSoldUnit: { type: Boolean, default: false },
+    showSalesProgress: { type: Boolean, default: false },
+    expectedCompletionDate: { type: String },
     isShortTerm: { type: Boolean, default: false, required: true },
     isEb5Approved: { type: Boolean, default: false, required: true },
     is55Plus: { type: Boolean },
@@ -755,39 +693,34 @@ export const NewProjectSchema = new Schema<NewProject>(
     supportLanguages: { type: [String], default: [] },
     supportedLanguagesMeta: { type: [SupportedLanguageMetaSchema], default: [] },
 
-    media: {
-      heroImageUrl: { type: String },
-      logoUrl: { type: String },
-      galleryImageUrls: { type: [String], default: [] },
-      planimetryUrl: { type: String },
-      planimetryTags: { type: [PlanimetryTagSchema], default: [] },
-      legacyImages: { type: [LegacyMediaImageSchema], default: [] },
-      sitePlanUrl: { type: String },
-      sitePlanFileName: { type: String },
-      buildingFloorPlans: { type: [NamedImageSchema] },
-      videoBannerUrl: { type: String },
-      videoEmbedUrl: { type: String },
-      videoUrls: { type: [String], default: [] },
-      virtualTourType: { type: String, enum: VIRTUAL_TOUR_TYPES },
-      virtualTourCode: { type: String },
-      virtualTourMatterport: { type: String },
-      virtualTourPanoramicMap: { type: String },
-      virtualTourGeneric: { type: String },
-    },
+    picture: { type: LegacyMediaImageSchema },
+    logo: { type: LegacyMediaImageSchema },
+    images: { type: [LegacyMediaImageSchema], default: [] },
+    planimetry: { type: LegacyMediaImageSchema },
+    interactiveSitePlan: { type: String },
+    sitePlanFileName: { type: String },
+    buildingFloorPlans: { type: [NamedImageSchema] },
+    premiumVideoURL: { type: String },
+    embededVideoLink: { type: String },
+    video: { type: [Schema.Types.Mixed], default: [] },
+    videoLink: { type: [String], default: [] },
+    virtualTourType: { type: String, enum: VIRTUAL_TOUR_TYPES },
+    virtualTourCode: { type: String },
+    virtualTour: { type: String },
+    mVirtualTour: { type: String },
+    panoramicMap: { type: String },
 
     developmentAmenities: { type: [DevelopmentAmenitySchema], default: [] },
     documentSections: { type: [ProjectDocumentSectionSchema], default: [] },
     agentDocuments: { type: [ProjectAgentDocumentSchema], default: [] },
 
-    salesContact: {
-      contactPersonName: { type: String },
-      email: { type: String },
-      phone: { type: String },
-      phoneCountryCode: { type: String },
-      whatsapp: { type: String },
-      whatsappCountryCode: { type: String },
-      hours: { type: String },
-    },
+    salesPersonName: { type: String },
+    builderEmail: { type: String },
+    builderPhone: { type: String },
+    builderPhoneCode: { type: String },
+    builderWhatsapp: { type: String },
+    builderWhatsappCode: { type: String },
+    salesOfficeHours: { type: String },
     salesCenter: { type: SalesCenterSchema },
     forAgentsOnly: { type: ForAgentsOnlySchema },
     promotions: { type: [ProjectPromotionSchema], default: [] },
@@ -823,10 +756,8 @@ export const NewProjectSchema = new Schema<NewProject>(
       sourceCommunityId: { type: String },
     },
     legacyMeta: { type: ProjectLegacyMetaSchema },
-    neoUploadedMedia: { type: [ProjectUploadedMediaSchema], default: [] },
     feedFieldChanges: { type: [FeedFieldChangeSchema], default: [] },
     needsReview: { type: [String], default: [] },
-    hortonNewProject: { type: HortonNewProjectMetaSchema },
     lastHortonSyncAt: { type: Date, default: null },
     referenceUrl: { type: String, default: null },
     descriptionSource: { type: String },
