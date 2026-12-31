@@ -2,6 +2,9 @@ import { Schema, model, models, type Model, type Types } from 'mongoose';
 
 export const COLLECTION = 'users' as const;
 
+// legacy: derived from adminType (1=Admin, 2=Builder, 3=Agent, 4=ProjectManager, 5=Nhc),
+// userType (1=Buyer/Staff, 2=Builder/Admin/PM, 3=Agent/NHC, 5=PM), role_type ('agent'|'client'|'project_manager'),
+// and isSuperAdmin ('SuperAdmin')
 export const USER_ROLES = [
   'SuperAdmin',
   'Admin',
@@ -14,64 +17,21 @@ export const USER_ROLES = [
 ] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
+// legacy: derived from adminAccountDisabled / isManagerBanned -> 'Banned', isAccepted=false -> 'Pending', else 'Active'
 export const USER_STATUSES = ['Active', 'Pending', 'Banned'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
+// legacy: adminMenuAccess lowercase ('off' | 'read' | 'write')
 export const ADMIN_ACCESS_LEVELS = ['Off', 'Read', 'Write'] as const;
 export type AdminAccessLevel = (typeof ADMIN_ACCESS_LEVELS)[number];
 
-export interface AgentSocialLinks {
+export interface UserSocialLinks {
   facebook?: string;
   instagram?: string;
   linkedin?: string;
   twitter?: string;
   youtube?: string;
   website?: string;
-}
-
-export interface AgentProfileStored {
-  profile_image?: string | null;
-  company_logo?: string | null;
-  personal_info?: {
-    title?: string;
-    first_name?: string;
-    last_name?: string;
-  };
-  language_settings?: {
-    preferred_language?: string;
-    system_email_language?: string;
-    website_landing_language?: string;
-    listing_language?: string;
-  };
-  company_location?: {
-    company_name?: string;
-    country?: string;
-    state?: string;
-    city?: string;
-    address?: string;
-    zip_code?: string;
-  };
-  professional_info?: {
-    member_of_association?: string;
-    nrds_id?: string;
-    broker_name?: string;
-    license_number?: string;
-  };
-  contact_info?: {
-    office_phone_country?: string;
-    office_phone_national?: string;
-    mobile_phone_country?: string;
-    mobile_phone_national?: string;
-    whatsapp_country?: string;
-    whatsapp_national?: string;
-    contact_email?: string;
-  };
-  designations?: string[];
-  certifications?: string[];
-  spoken_languages?: string[];
-  social_links?: AgentSocialLinks;
-  biography?: string;
-  service_area_counties?: Map<string, string[]>;
 }
 
 export interface NeoIframeLandingSettings {
@@ -90,14 +50,15 @@ export interface NeoIframeLandingSettings {
   };
   iframe?: {
     websiteUrl?: string;
+    embedDomain?: string;
     useOldIframe?: boolean;
   };
   landing?: {
     slug?: string;
     template?: string;
     premiumLayoutId?: string;
-    backgroundImageId?: string;
-    bannerImageUrl?: string;
+    backgroundImageId?: string | null;
+    bannerImageUrl?: string | null;
     hideCommunityAddress?: boolean;
     builderLogoSize?: string;
     customDomain?: string;
@@ -122,140 +83,146 @@ export interface SubscriptionPlanMirror {
   addonExtraStates?: number;
 }
 
+export interface UserSso {
+  provider: string;
+  loginId?: string;
+  associationId?: string;
+  officeId?: string;
+  memberMlsId?: string;
+  memberNationalAssociationId?: string;
+  couponCode?: string;
+  areaTitle?: string;
+  entryFlow?: string;
+  subscriptionProvisioned: boolean;
+}
+
+export interface UserTermsAcceptance {
+  accepted: boolean;
+  acceptedAt?: Date;
+  version?: string;
+}
+
 export interface User {
   _id: Types.ObjectId;
   email: string;
-  emailLower: string;
-  username?: string;
-  passwordHash?: string;
+  emailLower: string; // legacy: email.trim().toLowerCase()
+  userName?: string; // legacy: username ?? userName
+  passwordHash?: string; // legacy: password ?? password_hash
   firstName: string;
   lastName: string;
-  fullName: string;
+  fullName: string; // legacy: name ?? `${firstName} ${lastName}`
   displayName?: string;
-  role: UserRole;
+  role: UserRole; // legacy: userType
   status: UserStatus;
   isAccepted: boolean;
-  emailVerified: boolean;
+  isEmailVerified: boolean; // legacy: isEmailVerified ?? email_verified
   emailVerifiedAt?: Date | null;
   digitalDelete: boolean;
 
-  phone?: string;
-  phoneCountryCode?: string;
-  officeNumber?: string;
-  officeCountryCode?: string;
-  whatsappNumber?: string;
+  // Contact, Location & Branding
+  phone?: string; // legacy: mobile ?? phoneNumber
+  phoneCountryCode?: string; // legacy: countryCode
+  officeNumber?: string; // legacy: officePhone
+  officeCountryCode?: string; // legacy: officePhoneCountryCode
+  whatsapp?: string; // legacy: whatsapp ?? whatsappNumber
   whatsappCountryCode?: string;
   address?: string;
   city?: string;
   state?: string;
   country?: string;
   zipCode?: string;
+  companyName?: string;
+  companyEmail?: string;
+  companyWhatsApp?: string;
+  website?: string;
+  description?: string;
+  biography?: string;
+  avatarUrl?: string; // legacy: picture.original ?? picture ?? imageUrl ?? googlePicture
+  logoUrl?: string; // legacy: logo.original ?? settings.companyLogoUrl
+  bannerImageUrl?: string; // legacy: bannerImage
+  gallery?: string[];
   preferredLanguage?: string;
   systemEmailLanguage?: string;
-  avatarUrl?: string;
-  logoUrl?: string;
-  bannerImageUrl?: string;
+  spokenLanguage?: string[];
 
+  // Admin & Referral
   isSuperAdmin?: boolean;
   adminMenuAccess?: Map<string, AdminAccessLevel>;
   adminMenuAccessUpdatedAt?: Date;
   adminMenuAccessUpdatedBy?: string;
   adminAccountCreatedBy?: string;
-
-  referredByAgent?: Types.ObjectId | null;
+  referredByAgent?: Types.ObjectId | null; // legacy: referredByAgentId
   referredByReferralCode?: string;
 
-  builderProfile?: {
-    companyName?: string;
-    companyEmail?: string;
-    companyWhatsapp?: string;
-    website?: string;
-    companyLogoUrl?: string;
-    activateClaimBanner: boolean;
-    maxNhcSeats: number;
-    template?: Types.ObjectId | null;
-  };
-  pmPermissions?: {
-    createdByUser?: Types.ObjectId | null;
-    isManagerBanned: boolean;
-    isUnlockPro: boolean;
-    isViewAll: boolean;
-    isDistrictManager: boolean;
-    isIframeForDM: boolean;
-    isEnableBuySubscription: boolean;
-    isNeoAdminViewAll: boolean;
-    isAllowAdminLogin: boolean;
-    jobTitle?: string;
-    department?: string;
-    bio?: string;
-  };
-  nhcProfile?: {
-    builder?: Types.ObjectId | null;
-    landingUniqueCode?: string;
-    templateName?: string;
-    embedMainColor?: string;
-    embedSecondaryColor?: string;
-  };
-  agentProfile?: {
-    agentCodeWithNumber?: string;
-    landingUniqueCode?: string;
-    companyName?: string;
-    brokerName?: string;
-    licenseNumber?: string;
-    stateLicensed?: string;
-    nrdsId?: string;
-    mls?: string;
-    associationMember?: string;
-    memberOf?: string;
-    designations: string[];
-    certifications: string[];
-    spokenLanguages: string[];
-    biography?: string;
-    socialLinks?: AgentSocialLinks;
-    agentProfileStored?: AgentProfileStored;
-    neoIframeLanding?: NeoIframeLandingSettings;
-    subscriptionPlanMirror?: SubscriptionPlanMirror;
-    zohoCrmContactId?: string;
-    zohoBillingCustomerId?: string;
-    wasPayingSubscriber: boolean;
-    useOldIframe: boolean;
-  };
-  buyerProfile?: {
-    buyerType?: string;
-    purchaseTimeline?: string;
-    budgetRange?: string;
-    preferredPropertyType?: string;
-    preferredBedrooms?: string;
-    preferredLocations: string[];
-    referralSource?: string;
-    acceptNewsletter: boolean;
-    emailNotifications: boolean;
-    savedProjects: Types.ObjectId[];
-    savedListingIds: string[];
-  };
-  sso?: {
-    provider: string;
-    loginId?: string;
-    associationId?: string;
-    officeId?: string;
-    memberMlsId?: string;
-    memberNationalAssociationId?: string;
-    couponCode?: string;
-    areaTitle?: string;
-    entryFlow?: string;
-    subscriptionProvisioned: boolean;
-  };
-  termsAcceptance?: {
-    accepted: boolean;
-    acceptedAt?: Date;
-    version?: string;
-  };
+  // Builder / PM / NHC fields (optional flat fields, populated only for those roles)
+  builder?: Types.ObjectId | null; // legacy: builderId
+  owner?: Types.ObjectId | null; // legacy: ownerId
+  template?: Types.ObjectId | null; // legacy: templateId ?? builderTemplateId
+  createdBy?: string;
+  referentPerson?: string;
+  referentPhone?: string;
+  maxProjectManagers?: number;
+  maxNhcSeats?: number;
+  activateBuilderBanner?: boolean; // legacy: activateClaimBanner
+  monthlyReminderNextAt?: Date | null;
+  jobTitle?: string;
+  department?: string;
+  bio?: string;
+  isManagerBanned?: boolean;
+  isUnlockPro?: boolean;
+  isViewAll?: boolean;
+  isDistrictManager?: boolean;
+  isIframeForDM?: boolean;
+  isEnableBuySubscription?: boolean;
+  isNeoAdminViewAll?: boolean;
+  isAllowAdminLogin?: boolean;
+
+  // Agent / Broker / NHC / Buyer fields (optional flat fields)
+  landingUniqueCode?: string;
+  agentCodeWithNumber?: string; // legacy: agent_code_with_number
+  templateName?: string;
+  licenseNumber?: string;
+  stateLicensed?: string;
+  brokerName?: string;
+  associationMember?: string;
+  memberOf?: string;
+  nrdsId?: string;
+  mls?: string;
+  fiscalCode?: string;
+  designations?: string[];
+  certifications?: string[];
+  socialLinks?: UserSocialLinks;
+  embedMainColor?: string;
+  embedSecondaryColor?: string;
+  useOldIframe?: boolean;
+  iframeLandingConfig?: NeoIframeLandingSettings; // legacy: settings.neo_iframe_landing
+  subscriptionPlan?: string;
+  subscriptionPlanMirror?: SubscriptionPlanMirror;
+  zohoBillingCustomerId?: string;
+  zohoCrmContactId?: string;
+  zohoCrmAccountId?: string;
+  zohoCrmLeadId?: string;
+  wasPayingSubscriber?: boolean;
+  acceptNewsletter?: boolean;
+  emailNotifications?: boolean;
+  buyerType?: string;
+  purchaseTimeline?: string;
+  budgetRange?: string;
+  preferredPropertyType?: string;
+  preferredBedrooms?: string;
+  preferredLocations?: string[];
+  referralSource?: string;
+  savedProjects?: Types.ObjectId[]; // legacy: savedProjectIds
+  savedListingIds?: string[];
+
+  sso?: UserSso; // legacy: sso.* / flat ssoProvider, ssoLoginId, associationId, officeId, memberMlsId, group
+  termsAcceptance?: UserTermsAcceptance; // legacy: termsAccepted, termsAcceptedAt, termsVersion
   lastLoginAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const AgentSocialLinksSchema = new Schema<AgentSocialLinks>(
+const UserSocialLinksSchema = new Schema<UserSocialLinks>(
   {
     facebook: { type: String },
     instagram: { type: String },
@@ -263,54 +230,6 @@ const AgentSocialLinksSchema = new Schema<AgentSocialLinks>(
     twitter: { type: String },
     youtube: { type: String },
     website: { type: String },
-  },
-  { _id: false },
-);
-
-const AgentProfileStoredSchema = new Schema<AgentProfileStored>(
-  {
-    profile_image: { type: String, default: null },
-    company_logo: { type: String, default: null },
-    personal_info: {
-      title: { type: String },
-      first_name: { type: String },
-      last_name: { type: String },
-    },
-    language_settings: {
-      preferred_language: { type: String },
-      system_email_language: { type: String },
-      website_landing_language: { type: String },
-      listing_language: { type: String },
-    },
-    company_location: {
-      company_name: { type: String },
-      country: { type: String },
-      state: { type: String },
-      city: { type: String },
-      address: { type: String },
-      zip_code: { type: String },
-    },
-    professional_info: {
-      member_of_association: { type: String },
-      nrds_id: { type: String },
-      broker_name: { type: String },
-      license_number: { type: String },
-    },
-    contact_info: {
-      office_phone_country: { type: String },
-      office_phone_national: { type: String },
-      mobile_phone_country: { type: String },
-      mobile_phone_national: { type: String },
-      whatsapp_country: { type: String },
-      whatsapp_national: { type: String },
-      contact_email: { type: String },
-    },
-    designations: { type: [String] },
-    certifications: { type: [String] },
-    spoken_languages: { type: [String] },
-    social_links: { type: AgentSocialLinksSchema },
-    biography: { type: String },
-    service_area_counties: { type: Map, of: [String] },
   },
   { _id: false },
 );
@@ -332,14 +251,15 @@ const NeoIframeLandingSettingsSchema = new Schema<NeoIframeLandingSettings>(
     },
     iframe: {
       websiteUrl: { type: String },
+      embedDomain: { type: String },
       useOldIframe: { type: Boolean },
     },
     landing: {
       slug: { type: String },
       template: { type: String },
       premiumLayoutId: { type: String },
-      backgroundImageId: { type: String },
-      bannerImageUrl: { type: String },
+      backgroundImageId: { type: String, default: null },
+      bannerImageUrl: { type: String, default: null },
       hideCommunityAddress: { type: Boolean },
       builderLogoSize: { type: String },
       customDomain: { type: String },
@@ -369,11 +289,36 @@ const SubscriptionPlanMirrorSchema = new Schema<SubscriptionPlanMirror>(
   { _id: false },
 );
 
+const UserSsoSchema = new Schema<UserSso>(
+  {
+    provider: { type: String, required: true },
+    loginId: { type: String },
+    associationId: { type: String },
+    officeId: { type: String },
+    memberMlsId: { type: String },
+    memberNationalAssociationId: { type: String },
+    couponCode: { type: String },
+    areaTitle: { type: String },
+    entryFlow: { type: String },
+    subscriptionProvisioned: { type: Boolean, default: false, required: true },
+  },
+  { _id: false },
+);
+
+const UserTermsAcceptanceSchema = new Schema<UserTermsAcceptance>(
+  {
+    accepted: { type: Boolean, default: false, required: true },
+    acceptedAt: { type: Date },
+    version: { type: String },
+  },
+  { _id: false },
+);
+
 export const UserSchema = new Schema<User>(
   {
     email: { type: String, required: true, trim: true },
     emailLower: { type: String, required: true, trim: true, lowercase: true },
-    username: { type: String, trim: true },
+    userName: { type: String, trim: true },
     passwordHash: { type: String },
     firstName: { type: String, required: true },
     lastName: { type: String, required: true },
@@ -382,7 +327,7 @@ export const UserSchema = new Schema<User>(
     role: { type: String, enum: USER_ROLES, required: true },
     status: { type: String, enum: USER_STATUSES, default: 'Active', required: true },
     isAccepted: { type: Boolean, default: false, required: true },
-    emailVerified: { type: Boolean, default: false, required: true },
+    isEmailVerified: { type: Boolean, default: false, required: true },
     emailVerifiedAt: { type: Date, default: null },
     digitalDelete: { type: Boolean, default: false, required: true },
 
@@ -390,113 +335,96 @@ export const UserSchema = new Schema<User>(
     phoneCountryCode: { type: String },
     officeNumber: { type: String },
     officeCountryCode: { type: String },
-    whatsappNumber: { type: String },
+    whatsapp: { type: String },
     whatsappCountryCode: { type: String },
     address: { type: String },
     city: { type: String },
     state: { type: String },
     country: { type: String },
     zipCode: { type: String },
-    preferredLanguage: { type: String },
-    systemEmailLanguage: { type: String },
+    companyName: { type: String },
+    companyEmail: { type: String },
+    companyWhatsApp: { type: String },
+    website: { type: String },
+    description: { type: String },
+    biography: { type: String },
     avatarUrl: { type: String },
     logoUrl: { type: String },
     bannerImageUrl: { type: String },
+    gallery: { type: [String] },
+    preferredLanguage: { type: String },
+    systemEmailLanguage: { type: String },
+    spokenLanguage: { type: [String] },
 
     isSuperAdmin: { type: Boolean },
     adminMenuAccess: { type: Map, of: { type: String, enum: ADMIN_ACCESS_LEVELS } },
     adminMenuAccessUpdatedAt: { type: Date },
     adminMenuAccessUpdatedBy: { type: String },
     adminAccountCreatedBy: { type: String },
-
     referredByAgent: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     referredByReferralCode: { type: String },
 
-    builderProfile: {
-      companyName: { type: String },
-      companyEmail: { type: String },
-      companyWhatsapp: { type: String },
-      website: { type: String },
-      companyLogoUrl: { type: String },
-      activateClaimBanner: { type: Boolean, default: false },
-      maxNhcSeats: { type: Number, default: 0 },
-      template: { type: Schema.Types.ObjectId, ref: 'BuilderTemplate', default: null },
-    },
-    pmPermissions: {
-      createdByUser: { type: Schema.Types.ObjectId, ref: 'User', default: null },
-      isManagerBanned: { type: Boolean, default: false },
-      isUnlockPro: { type: Boolean, default: false },
-      isViewAll: { type: Boolean, default: false },
-      isDistrictManager: { type: Boolean, default: false },
-      isIframeForDM: { type: Boolean, default: false },
-      isEnableBuySubscription: { type: Boolean, default: false },
-      isNeoAdminViewAll: { type: Boolean, default: false },
-      isAllowAdminLogin: { type: Boolean, default: false },
-      jobTitle: { type: String },
-      department: { type: String },
-      bio: { type: String },
-    },
-    nhcProfile: {
-      builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
-      landingUniqueCode: { type: String },
-      templateName: { type: String },
-      embedMainColor: { type: String },
-      embedSecondaryColor: { type: String },
-    },
-    agentProfile: {
-      agentCodeWithNumber: { type: String },
-      landingUniqueCode: { type: String },
-      companyName: { type: String },
-      brokerName: { type: String },
-      licenseNumber: { type: String },
-      stateLicensed: { type: String },
-      nrdsId: { type: String },
-      mls: { type: String },
-      associationMember: { type: String },
-      memberOf: { type: String },
-      designations: { type: [String], default: [] },
-      certifications: { type: [String], default: [] },
-      spokenLanguages: { type: [String], default: [] },
-      biography: { type: String },
-      socialLinks: { type: AgentSocialLinksSchema },
-      agentProfileStored: { type: AgentProfileStoredSchema },
-      neoIframeLanding: { type: NeoIframeLandingSettingsSchema },
-      subscriptionPlanMirror: { type: SubscriptionPlanMirrorSchema },
-      zohoCrmContactId: { type: String },
-      zohoBillingCustomerId: { type: String },
-      wasPayingSubscriber: { type: Boolean, default: false },
-      useOldIframe: { type: Boolean, default: false },
-    },
-    buyerProfile: {
-      buyerType: { type: String },
-      purchaseTimeline: { type: String },
-      budgetRange: { type: String },
-      preferredPropertyType: { type: String },
-      preferredBedrooms: { type: String },
-      preferredLocations: { type: [String], default: [] },
-      referralSource: { type: String },
-      acceptNewsletter: { type: Boolean, default: false },
-      emailNotifications: { type: Boolean, default: false },
-      savedProjects: [{ type: Schema.Types.ObjectId, ref: 'NewProject' }],
-      savedListingIds: { type: [String], default: [] },
-    },
-    sso: {
-      provider: { type: String },
-      loginId: { type: String },
-      associationId: { type: String },
-      officeId: { type: String },
-      memberMlsId: { type: String },
-      memberNationalAssociationId: { type: String },
-      couponCode: { type: String },
-      areaTitle: { type: String },
-      entryFlow: { type: String },
-      subscriptionProvisioned: { type: Boolean, default: false },
-    },
-    termsAcceptance: {
-      accepted: { type: Boolean, default: false },
-      acceptedAt: { type: Date },
-      version: { type: String },
-    },
+    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    owner: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    template: { type: Schema.Types.ObjectId, ref: 'BuilderTemplate', default: null },
+    createdBy: { type: String },
+    referentPerson: { type: String },
+    referentPhone: { type: String },
+    maxProjectManagers: { type: Number },
+    maxNhcSeats: { type: Number },
+    activateBuilderBanner: { type: Boolean },
+    monthlyReminderNextAt: { type: Date, default: null },
+    jobTitle: { type: String },
+    department: { type: String },
+    bio: { type: String },
+    isManagerBanned: { type: Boolean },
+    isUnlockPro: { type: Boolean },
+    isViewAll: { type: Boolean },
+    isDistrictManager: { type: Boolean },
+    isIframeForDM: { type: Boolean },
+    isEnableBuySubscription: { type: Boolean },
+    isNeoAdminViewAll: { type: Boolean },
+    isAllowAdminLogin: { type: Boolean },
+
+    landingUniqueCode: { type: String },
+    agentCodeWithNumber: { type: String },
+    templateName: { type: String },
+    licenseNumber: { type: String },
+    stateLicensed: { type: String },
+    brokerName: { type: String },
+    associationMember: { type: String },
+    memberOf: { type: String },
+    nrdsId: { type: String },
+    mls: { type: String },
+    fiscalCode: { type: String },
+    designations: { type: [String] },
+    certifications: { type: [String] },
+    socialLinks: { type: UserSocialLinksSchema },
+    embedMainColor: { type: String },
+    embedSecondaryColor: { type: String },
+    useOldIframe: { type: Boolean },
+    iframeLandingConfig: { type: NeoIframeLandingSettingsSchema },
+    subscriptionPlan: { type: String },
+    subscriptionPlanMirror: { type: SubscriptionPlanMirrorSchema },
+    zohoBillingCustomerId: { type: String },
+    zohoCrmContactId: { type: String },
+    zohoCrmAccountId: { type: String },
+    zohoCrmLeadId: { type: String },
+    wasPayingSubscriber: { type: Boolean },
+    acceptNewsletter: { type: Boolean },
+    emailNotifications: { type: Boolean },
+    buyerType: { type: String },
+    purchaseTimeline: { type: String },
+    budgetRange: { type: String },
+    preferredPropertyType: { type: String },
+    preferredBedrooms: { type: String },
+    preferredLocations: { type: [String] },
+    referralSource: { type: String },
+    savedProjects: [{ type: Schema.Types.ObjectId, ref: 'NewProject' }],
+    savedListingIds: { type: [String] },
+
+    sso: { type: UserSsoSchema },
+    termsAcceptance: { type: UserTermsAcceptanceSchema },
     lastLoginAt: { type: Date, default: null },
   },
   { timestamps: true, collection: COLLECTION },
@@ -511,8 +439,8 @@ UserSchema.index(
   },
 );
 UserSchema.index({ role: 1, digitalDelete: 1, createdAt: -1 }, { name: 'idx_role_created' });
-UserSchema.index({ 'agentProfile.landingUniqueCode': 1 }, { sparse: true, name: 'idx_landing_code' });
+UserSchema.index({ landingUniqueCode: 1 }, { sparse: true, name: 'idx_landing_code' });
+UserSchema.index({ builder: 1 }, { sparse: true, name: 'idx_builder' });
 UserSchema.index({ 'sso.provider': 1, 'sso.loginId': 1 }, { sparse: true, name: 'idx_sso_lookup' });
-UserSchema.index({ 'nhcProfile.builder': 1 }, { sparse: true, name: 'idx_nhc_builder' });
 
 export const UserModel = (models.User as Model<User>) || model<User>('User', UserSchema);

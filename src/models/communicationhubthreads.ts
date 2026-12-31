@@ -62,16 +62,16 @@ const CommunicationHubThreadMetaSchema = new Schema<CommunicationHubThreadMeta>(
 
 export const CommunicationHubThreadSchema = new Schema<CommunicationHubThread>(
   {
-    channel: { type: String, enum: COMM_HUB_CHANNELS, required: true },
-    client: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    channel: { type: String, enum: COMM_HUB_CHANNELS, required: true }, // legacy: 'client_agent' | 'contact_us' | 'whatsapp' | 'project_contact' -> PascalCase
+    client: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // client_user_id
     client_display_name: { type: String },
-    agent: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    agent: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // agent_user_id
     agent_display_name: { type: String },
-    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // builder_user_id
     builder_display_name: { type: String },
-    projectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    projectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // pm_user_id
     pm_display_name: { type: String },
-    nhc: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    nhc: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // nhc_user_id
     nhc_display_name: { type: String },
     last_message_preview: { type: String, default: '', required: true },
     message_count: { type: Number, default: 0, required: true },

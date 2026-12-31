@@ -19,7 +19,7 @@ export const EmbedAuthCodeSchema = new Schema<EmbedAuthCode>(
   {
     surfaceKey: { type: String, required: true },
     surfaceType: { type: String, required: true },
-    agent: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    agent: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // legacy: agentId
     landingSlug: { type: String, default: null },
     email: { type: String, required: true, trim: true, lowercase: true },
     codeHash: { type: String, required: true },

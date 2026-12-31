@@ -25,8 +25,6 @@ export const PasswordResetTokenSchema = new Schema<PasswordResetToken>(
 );
 
 PasswordResetTokenSchema.index({ tokenHash: 1 }, { unique: true, name: 'uniq_pw_reset_token' });
-PasswordResetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, name: 'ttl_expiresAt' });
+PasswordResetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0, name: 'ttl_expiresAt' }); // needs to change for prod
 
-export const PasswordResetTokenModel =
-  (models.PasswordResetToken as Model<PasswordResetToken>) ||
-  model<PasswordResetToken>('PasswordResetToken', PasswordResetTokenSchema);
+export const PasswordResetTokenModel = (models.PasswordResetToken as Model<PasswordResetToken>) || model<PasswordResetToken>('PasswordResetToken', PasswordResetTokenSchema);

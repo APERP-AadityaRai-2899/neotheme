@@ -69,9 +69,9 @@ const VisitorFeedbackSchema = new Schema<VisitorFeedback>(
 
 export const AgentEmbedVisitorSchema = new Schema<AgentEmbedVisitor>(
   {
-    legacyId: { type: String },
+    legacyId: { type: String }, // legacy: id
     crmLeadId: { type: String },
-    agent: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    agent: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // legacy: agentId
     surfaceType: { type: String, required: true },
     landingSlug: { type: String },
     email: { type: String, required: true, trim: true, lowercase: true },

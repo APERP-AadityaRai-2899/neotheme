@@ -26,8 +26,8 @@ export interface LocalizedText {
 }
 
 export interface GeoLocation {
-  type: 'Point';
-  coordinates: [number, number];
+  type?: 'Point';
+  coordinates?: [number, number];
   formattedAddress: string;
   city: string;
   county?: string;
@@ -41,6 +41,42 @@ export interface GeoLocation {
 export interface NamedImage {
   url: string;
   name?: string;
+  large?: string;
+  isDefault?: boolean;
+  tags?: string[];
+}
+
+export interface PlanimetryTagData {
+  zoneId?: string;
+  zoneTitle?: string;
+  zoneDescription?: string;
+  zoneStatus?: string;
+  zoneDate?: Date | string | null;
+  price?: number;
+  totalArea?: number;
+  totalUnit?: number;
+  unitsSold?: number;
+  isAmenity?: boolean;
+}
+
+export interface PlanimetryTag {
+  x: number;
+  y: number;
+  data: PlanimetryTagData;
+}
+
+export interface LegacyMediaImage {
+  original: string;
+  large?: string;
+  isDefault?: boolean;
+  tags?: PlanimetryTag[];
+}
+
+export interface EmbeddedLegacyLocation {
+  location?: string;
+  coordinates?: number[];
+  lat?: number;
+  lng?: number;
 }
 
 export interface MediaImageItem {
@@ -57,6 +93,7 @@ export interface DevelopmentAmenity {
   id: string;
   name: string;
   status: DevelopmentAmenityStatus;
+  isSelected?: boolean;
 }
 
 export interface UserInformation {
@@ -169,6 +206,54 @@ export const NamedImageSchema = new Schema<NamedImage>(
   {
     url: { type: String, required: true },
     name: { type: String },
+    large: { type: String },
+    isDefault: { type: Boolean },
+    tags: { type: [String], default: undefined },
+  },
+  { _id: false },
+);
+
+export const PlanimetryTagDataSchema = new Schema<PlanimetryTagData>(
+  {
+    zoneId: { type: String },
+    zoneTitle: { type: String },
+    zoneDescription: { type: String },
+    zoneStatus: { type: String },
+    zoneDate: { type: Schema.Types.Mixed, default: null },
+    price: { type: Number },
+    totalArea: { type: Number },
+    totalUnit: { type: Number },
+    unitsSold: { type: Number },
+    isAmenity: { type: Boolean },
+  },
+  { _id: false },
+);
+
+export const PlanimetryTagSchema = new Schema<PlanimetryTag>(
+  {
+    x: { type: Number, required: true },
+    y: { type: Number, required: true },
+    data: { type: PlanimetryTagDataSchema, default: () => ({}), required: true },
+  },
+  { _id: false },
+);
+
+export const LegacyMediaImageSchema = new Schema<LegacyMediaImage>(
+  {
+    original: { type: String, required: true },
+    large: { type: String },
+    isDefault: { type: Boolean },
+    tags: { type: [PlanimetryTagSchema], default: undefined },
+  },
+  { _id: false },
+);
+
+export const EmbeddedLegacyLocationSchema = new Schema<EmbeddedLegacyLocation>(
+  {
+    location: { type: String },
+    coordinates: { type: [Number], default: undefined },
+    lat: { type: Number },
+    lng: { type: Number },
   },
   { _id: false },
 );
@@ -191,6 +276,7 @@ export const DevelopmentAmenitySchema = new Schema<DevelopmentAmenity>(
     id: { type: String, required: true },
     name: { type: String, required: true },
     status: { type: String, enum: DEVELOPMENT_AMENITY_STATUSES, required: true },
+    isSelected: { type: Boolean },
   },
   { _id: false },
 );

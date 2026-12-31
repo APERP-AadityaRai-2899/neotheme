@@ -10,52 +10,55 @@ export type CrmWebhookStatus = (typeof CRM_WEBHOOK_STATUSES)[number];
 
 export interface ContactUs {
   _id: Types.ObjectId;
-  messageType?: string;
+  messageType?: string; // e.g. 'client_agent' | 'contact_us' | 'platform_builder_lead'
   inquiryType?: string;
   inquiryLabel?: string;
-  intent?: ContactUsIntent;
-  name: string;
+  sessionRole?: string; // e.g. 'agent' | 'guest'
+  sessionRoleLabel?: string;
+  intent?: ContactUsIntent; // legacy: 'contact' -> 'Contact', 'brochure_download' -> 'BrochureDownload'
+  name: string; // legacy: name | fullName
   firstName?: string;
   lastName?: string;
   email: string;
-  phone?: string;
+  phone?: string; // legacy: phone | mobile
   companyName?: string;
-  visitorRole?: string;
-  subject?: string;
-  message?: string;
+  visitorRole?: string; // legacy: agentOrBuyer ('agent' | 'buyer')
+  topic?: string; // legacy: topic (e.g. inquiry category or 'Brochure Request — <community>')
+  subject?: string | null;
+  message?: string; // legacy: message | description
   userMessage?: string;
   project?: Types.ObjectId | null;
-  projectName?: string;
+  projectName?: string | null;
   floorPlanName?: string;
-  listingId?: string;
-  builder?: Types.ObjectId | null;
-  builderName?: string;
-  agent?: Types.ObjectId | null;
+  listingId?: string | null;
+  builder?: Types.ObjectId | null; // legacy: contactus.builder in DB stores string name (e.g. 'Pulte Homes'); resolve to User._id or null and store text in builderName
+  builderName?: string | null;
+  agent?: Types.ObjectId | null; // legacy: agentId (24-char hex string -> Types.ObjectId)
   agentEmail?: string;
   source?: string;
-  sourcePath?: string;
+  sourcePath?: string | null;
   origin?: string;
-  link?: string;
-  state?: string;
+  link?: string | null;
+  state?: string | null;
   country?: string;
   isPremium?: boolean;
   sendBuilderEmailForFreeAndPro?: boolean;
   consent: {
-    ads: boolean;
-    newsletter: boolean;
-    terms: boolean;
+    ads: boolean; // legacy: ads
+    newsletter: boolean; // legacy: newsletter | acceptNewsletter
+    terms: boolean; // legacy: acceptTerms
   };
   deskTicketId?: string;
-  deskError?: string;
+  deskError?: string | null;
   crmOutboundPayload?: Map<string, string> | null;
   crmWebhookStatus?: CrmWebhookStatus | null;
   emailSent?: boolean;
-  emailSentAt?: Date;
+  emailSentAt?: Date | null;
   isReplied: boolean;
   hubArchive: boolean;
   digitalDelete: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: Date; // legacy: created_at | createdAt
+  updatedAt: Date; // legacy: updated_at | updatedAt
 }
 
 export const ContactUsSchema = new Schema<ContactUs>(
@@ -63,6 +66,8 @@ export const ContactUsSchema = new Schema<ContactUs>(
     messageType: { type: String },
     inquiryType: { type: String },
     inquiryLabel: { type: String },
+    sessionRole: { type: String },
+    sessionRoleLabel: { type: String },
     intent: { type: String, enum: CONTACT_US_INTENTS },
     name: { type: String, required: true },
     firstName: { type: String },
@@ -71,22 +76,23 @@ export const ContactUsSchema = new Schema<ContactUs>(
     phone: { type: String },
     companyName: { type: String },
     visitorRole: { type: String },
-    subject: { type: String },
+    topic: { type: String },
+    subject: { type: String, default: null },
     message: { type: String },
     userMessage: { type: String },
     project: { type: Schema.Types.ObjectId, ref: 'NewProject', default: null },
-    projectName: { type: String },
+    projectName: { type: String, default: null },
     floorPlanName: { type: String },
-    listingId: { type: String },
+    listingId: { type: String, default: null },
     builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
-    builderName: { type: String },
+    builderName: { type: String, default: null },
     agent: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     agentEmail: { type: String },
     source: { type: String },
-    sourcePath: { type: String },
+    sourcePath: { type: String, default: null },
     origin: { type: String },
-    link: { type: String },
-    state: { type: String },
+    link: { type: String, default: null },
+    state: { type: String, default: null },
     country: { type: String },
     isPremium: { type: Boolean },
     sendBuilderEmailForFreeAndPro: { type: Boolean },
@@ -96,11 +102,11 @@ export const ContactUsSchema = new Schema<ContactUs>(
       terms: { type: Boolean, default: false, required: true },
     },
     deskTicketId: { type: String },
-    deskError: { type: String },
+    deskError: { type: String, default: null },
     crmOutboundPayload: { type: Map, of: String, default: null },
     crmWebhookStatus: { type: String, enum: CRM_WEBHOOK_STATUSES, default: null },
     emailSent: { type: Boolean },
-    emailSentAt: { type: Date },
+    emailSentAt: { type: Date, default: null },
     isReplied: { type: Boolean, default: false, required: true },
     hubArchive: { type: Boolean, default: false, required: true },
     digitalDelete: { type: Boolean, default: false, required: true },

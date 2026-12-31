@@ -14,10 +14,13 @@ export interface WhatsappContact {
   country?: string;
   message?: string;
   link?: string;
+  visitorRole?: string;
+  projectName?: string;
+  builderName?: string;
   agentOrBuyer?: string;
   type?: number;
   language?: string;
-  isPremium?: string;
+  isPremium?: boolean | string;
   isLennarProject: boolean;
   areYouAgent?: boolean;
   isReplied: boolean;
@@ -46,16 +49,19 @@ export const WhatsappContactSchema = new Schema<WhatsappContact>(
     country: { type: String },
     message: { type: String },
     link: { type: String },
+    visitorRole: { type: String },
+    projectName: { type: String },
+    builderName: { type: String },
     agentOrBuyer: { type: String },
-    type: { type: Number },
+    type: { type: Number }, // legacy: 2=Project inquiry (/project/...), 3=Agent landing inquiry (/landing/...)
     language: { type: String },
     isPremium: { type: String },
     isLennarProject: { type: Boolean, default: false, required: true },
-    areYouAgent: { type: Boolean },
+    areYouAgent: { type: Boolean, default: false },
     isReplied: { type: Boolean, default: false, required: true },
     sendNewsletters: { type: Boolean, default: false, required: true },
     sendCommercial: { type: Boolean, default: false, required: true },
-    sendBuilderEmailForFreeAndPro: { type: Boolean },
+    sendBuilderEmailForFreeAndPro: { type: Boolean, default: false, required: true },
     dnum: { type: String },
     cnum: { type: String },
     cname: { type: String },

@@ -20,7 +20,7 @@ export const ZohoPendingSubscriptionSchema = new Schema<ZohoPendingSubscription>
   {
     email: { type: String, required: true, trim: true, lowercase: true },
     agent_plan_id: { type: String, required: true },
-    billing: { type: String, enum: BILLING_PERIODS, required: true },
+    billing: { type: String, enum: BILLING_PERIODS, required: true }, // legacy: 'monthly' | 'yearly' (lowercase)
     current_period_end: { type: Date, default: null },
     applied_at: { type: Date, default: null },
     payer_notified_at: { type: Date, default: null },

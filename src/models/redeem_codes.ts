@@ -35,7 +35,7 @@ export const RedeemCodeSchema = new Schema<RedeemCode>(
     perks: { type: [String], default: [] },
     isPartnership: { type: Boolean, default: false, required: true },
     partnershipSource: { type: String, default: null },
-    expiryType: { type: String, enum: EXPIRY_TYPES, required: true },
+    expiryType: { type: String, enum: EXPIRY_TYPES, required: true }, // legacy: 'relative' | 'fixed' (lowercase)
     fixedExp: { type: Boolean, default: false, required: true },
     fixedExpiryDate: { type: Date, default: null },
     validFrom: { type: Date, default: null },

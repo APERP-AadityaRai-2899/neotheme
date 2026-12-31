@@ -15,7 +15,7 @@ export interface BuilderTcs {
 export const BuilderTcsSchema = new Schema<BuilderTcs>(
   {
     version: { type: String },
-    descriptions: { type: LocalizedTextSchema, default: () => ({}) },
+    descriptions: { type: LocalizedTextSchema, default: () => ({}) }, // legacy: descriptionEN, descriptionES, descriptionPT
     digitalDelete: { type: Boolean, default: false, required: true },
   },
   { timestamps: true, collection: COLLECTION },

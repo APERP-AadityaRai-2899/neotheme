@@ -6,6 +6,7 @@ export const COLLECTION = 'coupons' as const;
 export const COUPON_TYPES = ['Discount', 'Free'] as const;
 export type CouponType = (typeof COUPON_TYPES)[number];
 
+// legacy: 'relative' | 'fixed' (lowercase in DB)
 export const EXPIRY_TYPES = ['Relative', 'Fixed'] as const;
 export type ExpiryType = (typeof EXPIRY_TYPES)[number];
 
@@ -15,13 +16,18 @@ export interface Coupon {
   name: string;
   description?: string | null;
   type: CouponType;
+  planId?: string;
   discount?: number;
-  months?: number;
+  months?: number; // legacy: months ?? durationMonths
+  addons: string[];
+  perks: string[];
+  isPartnership: boolean;
+  partnershipSource?: string | null;
   agentPlanId?: string;
-  billing?: BillingPeriod | null;
+  billing?: BillingPeriod | null; // legacy: 'monthly' | 'yearly'
   includedStates?: string[];
   packageId?: string;
-  area?: Types.ObjectId | null;
+  area?: Types.ObjectId | null; // legacy: areaId (string -> ObjectId)
   source?: string | null;
   subSource?: string | null;
   ssoAssociation?: string | null;
@@ -31,11 +37,11 @@ export interface Coupon {
   fixedExp: boolean;
   validFrom?: Date | null;
   validUntil?: Date | null;
-  expiryDate?: Date | null;
-  totalUsage: number;
+  expiryDate?: Date | null; // legacy: expiryDate ?? fixedExpiryDate
+  totalUsage: number; // legacy: totalUsage ?? maxUses
   usagePerPerson: number;
   currentUses: number;
-  isEnabled: boolean;
+  isEnabled: boolean; // legacy: status (true/false) ?? !disabled
   digitalDelete: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -47,8 +53,13 @@ export const CouponSchema = new Schema<Coupon>(
     name: { type: String, required: true },
     description: { type: String, default: null },
     type: { type: String, enum: COUPON_TYPES, required: true },
+    planId: { type: String },
     discount: { type: Number },
     months: { type: Number },
+    addons: { type: [String], default: [] },
+    perks: { type: [String], default: [] },
+    isPartnership: { type: Boolean, default: false, required: true },
+    partnershipSource: { type: String, default: null },
     agentPlanId: { type: String },
     billing: { type: String, enum: BILLING_PERIODS, default: null },
     includedStates: { type: [String] },

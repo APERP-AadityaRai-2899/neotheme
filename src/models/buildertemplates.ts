@@ -53,8 +53,8 @@ export const BuilderTemplateSchema = new Schema<BuilderTemplate>(
     companyName: { type: String },
     website: { type: String },
     phoneNumber: { type: String },
-    projectManager: { type: Schema.Types.ObjectId, ref: 'User' },
-    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    projectManager: { type: Schema.Types.ObjectId, ref: 'User' }, // legacy: projectManagerId
+    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // legacy: builderId
     branded: { type: Boolean, default: true, required: true },
     address: { type: String },
     city: { type: String },
@@ -70,7 +70,7 @@ export const BuilderTemplateSchema = new Schema<BuilderTemplate>(
     defaultAreaSlug: { type: String },
     defaultAreaLabel: { type: String },
     defaultAreaState: { type: String },
-    visibleProjects: [{ type: Schema.Types.ObjectId, ref: 'NewProject' }],
+    visibleProjects: [{ type: Schema.Types.ObjectId, ref: 'NewProject' }], // legacy: visibleProjectIds
     digitalDelete: { type: Boolean, default: false, required: true },
   },
   { timestamps: true, collection: COLLECTION },

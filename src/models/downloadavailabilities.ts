@@ -11,6 +11,7 @@ export interface DownloadAvailability {
   project?: Types.ObjectId | null;
   projectTitle?: string;
   builder?: Types.ObjectId | null;
+  builderName?: string;
   agent?: Types.ObjectId | null;
   projectManager?: Types.ObjectId | null;
   premium: boolean;
@@ -26,13 +27,14 @@ export interface DownloadAvailability {
 
 export const DownloadAvailabilitySchema = new Schema<DownloadAvailability>(
   {
-    firstName: { type: String, required: true },
-    lastName: { type: String, required: true },
+    firstName: { type: String, required: true }, // name
+    lastName: { type: String, required: true }, // surname
     email: { type: String, required: true, trim: true, lowercase: true },
-    phone: { type: String },
-    project: { type: Schema.Types.ObjectId, ref: 'NewProject', default: null },
-    projectTitle: { type: String },
-    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    phone: { type: String }, // or mobile
+    project: { type: Schema.Types.ObjectId, ref: 'NewProject', default: null }, // projectiId
+    projectTitle: { type: String }, // project
+    builder: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // builderId
+    builderName: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // builder
     agent: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     projectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     premium: { type: Boolean, default: false, required: true },

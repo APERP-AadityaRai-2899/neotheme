@@ -19,7 +19,7 @@ export const AgentsXmlSchema = new Schema<AgentsXml>(
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     agentGroup: { type: String, required: true },
     xmlLink: { type: String, default: '', required: true },
-    status: { type: String, required: true },
+    status: { type: String, required: true }, // legacy: boolean true -> 'Success', or 'pending'|'success'|'error' -> PascalCase
     date: { type: Date },
     digitalDelete: { type: Boolean, default: false, required: true },
   },

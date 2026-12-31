@@ -2,9 +2,11 @@ import { Schema, model, models, type Model, type Types } from 'mongoose';
 
 export const COLLECTION = 'featured_slots' as const;
 
+// legacy: lowercase ('community' | 'plan' | 'qmi') -> PascalCase
 export const FEATURED_SLOT_TYPES = ['Community', 'Plan', 'Qmi'] as const;
 export type FeaturedSlotType = (typeof FEATURED_SLOT_TYPES)[number];
 
+// legacy: lowercase ('active' | 'scheduled' | 'expired' | 'paused' | 'draft') -> PascalCase
 export const FEATURED_SLOT_STATUSES = ['Active', 'Scheduled', 'Expired', 'Paused', 'Draft'] as const;
 export type FeaturedSlotStatus = (typeof FEATURED_SLOT_STATUSES)[number];
 
@@ -40,7 +42,7 @@ export interface FeaturedSlot {
 export const FeaturedSlotAuditSchema = new Schema<FeaturedSlotAudit>(
   {
     action: { type: String, required: true },
-    actor: { type: String },
+    actor: { type: String }, // by
     at: { type: Date, required: true },
     note: { type: String },
   },
@@ -50,8 +52,8 @@ export const FeaturedSlotAuditSchema = new Schema<FeaturedSlotAudit>(
 export const FeaturedSlotSchema = new Schema<FeaturedSlot>(
   {
     type: { type: String, enum: FEATURED_SLOT_TYPES, required: true },
-    project: { type: Schema.Types.ObjectId, ref: 'NewProject', required: true },
-    homeDesign: { type: Schema.Types.ObjectId, ref: 'HomeDesign', default: null },
+    project: { type: Schema.Types.ObjectId, ref: 'NewProject', required: true }, // legacy: projectId
+    homeDesign: { type: Schema.Types.ObjectId, ref: 'HomeDesign', default: null }, // legacy: homeDesignId
     homeDesignSlugTitle: { type: String },
     fromDate: { type: Date, required: true },
     toDate: { type: Date, required: true },

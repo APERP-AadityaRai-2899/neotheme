@@ -9,6 +9,10 @@ export {
   type LocalizedText,
   type GeoLocation,
   type NamedImage,
+  type PlanimetryTagData,
+  type PlanimetryTag,
+  type LegacyMediaImage,
+  type EmbeddedLegacyLocation,
   type MediaImageItem,
   type DevelopmentAmenity,
   type UserInformation,
@@ -46,6 +50,12 @@ export {
   type PhaseFinancingPromo,
   type XmlFeedAnnouncementItem,
   type ProjectChangeHistoryEntry,
+  type ProjectAboutCity,
+  type ProjectLegacyMeta,
+  type SupportedLanguageMeta,
+  type ProjectUploadedMedia,
+  type FeedFieldChange,
+  type HortonNewProjectMeta,
 } from './newprojects';
 export {
   HomeDesignModel,
@@ -54,6 +64,7 @@ export {
   type HomeDesign,
   type HomeDesignEntityKind,
   type HomeDesignVirtualTourType,
+  type GreyedOutMeta,
   type AvailableUnit,
   type HomeDesignAmenity,
   type HortonManagedValues,
@@ -61,11 +72,6 @@ export {
 } from './home_designs';
 export { AreaModel, type Area, type AreaLocation } from './areas';
 export { CityModel, type City } from './cities';
-export { SeoDataGeoLocationModel, type SeoDataGeoLocation } from './seodatageolocations';
-export {
-  SeoCategoryLocalityCityModel,
-  type SeoCategoryLocalityCity,
-} from './seocategorylocalitycities';
 
 // Domain B: Users, Auth, Brokerages & Legal (12)
 export {
@@ -77,10 +83,11 @@ export {
   type UserRole,
   type UserStatus,
   type AdminAccessLevel,
-  type AgentSocialLinks,
-  type AgentProfileStored,
+  type UserSocialLinks,
   type NeoIframeLandingSettings,
   type SubscriptionPlanMirror,
+  type UserSso,
+  type UserTermsAcceptance,
 } from './users';
 export {
   EmailVerificationTokenModel,
@@ -211,12 +218,6 @@ export {
   type PackagePricing,
   type PackagePricingStatus,
 } from './packagepricings';
-export {
-  DefaultPriceModel,
-  DEFAULT_PRICE_TYPES,
-  type DefaultPrice,
-  type DefaultPriceType,
-} from './defaultprices';
 export { BuilderSettingsModel, type BuilderSettings } from './buildersettings';
 export {
   AgentPlanEntitlementOverrideModel,
@@ -239,6 +240,22 @@ export {
   ZohoPendingSubscriptionModel,
   type ZohoPendingSubscription,
 } from './zoho_pending_subscriptions';
+export {
+  ZohoBillingCatalogModel,
+  type ZohoBillingCatalog,
+  type ZohoBillingCatalogPlanRow,
+  type ZohoBillingCatalogAddonRow,
+} from './zoho_billing_catalog';
+export {
+  GetCoreCheckoutModel,
+  GET_CORE_CHECKOUT_STATUSES,
+  type GetCoreCheckout,
+  type GetCoreCheckoutStatus,
+} from './get_core_checkouts';
+export {
+  GetCoreEmailCodeModel,
+  type GetCoreEmailCode,
+} from './get_core_email_codes';
 export { WebhookEventModel, type WebhookEvent } from './webhook_events';
 
 // Domain E: Feeds, Scraper, Templates, Monetization, Iframes & CMS (19)
@@ -292,13 +309,6 @@ export {
   type FeaturedSlotStatus,
   type FeaturedSlotAudit,
 } from './featured_slots';
-export { SearchMonetizationAdModel, type SearchMonetizationAd } from './search_monetization_ads';
-export {
-  SearchMonetizationFeaturedModel,
-  SEARCH_FEATURED_STATUSES,
-  type SearchMonetizationFeatured,
-  type SearchFeaturedStatus,
-} from './search_monetization_featured';
 export {
   MonetizationEventModel,
   MONETIZATION_EVENT_TYPES,
@@ -320,8 +330,6 @@ export {
   type IframeLanguagePreference,
 } from './iframelanguagepreferences';
 export { IframePromoCodeModel, type IframePromoCode } from './iframepromocodes';
-export { CarouselLogoModel, type CarouselLogo } from './carousellogos';
-export { YoutubeLogoModel, type YoutubeLogo } from './youtubelogos';
 export {
   VideoTutorialModel,
   VIDEO_TUTORIAL_AUDIENCES,
@@ -373,6 +381,29 @@ export {
   type ProjectDeleteAudit,
   type ProjectDeleteMode,
 } from './project_delete_audit';
+export { ProjectViewModel, type ProjectView } from './projectviews';
+export { NewProjectViewModel, type NewProjectView } from './newprojectviews';
+export {
+  IframeProjectAnalyticsModel,
+  type IframeProjectAnalytics,
+} from './iframeprojectanalytics';
+export {
+  IframeProjectAnalyticsTimePeriodModel,
+  type IframeProjectAnalyticsTimePeriod,
+} from './iframeprojectanalyticstimeperiods';
+export {
+  IframeSearchAnalyticsModel,
+  type IframeSearchAnalytics,
+  type SearchAiMetadata,
+} from './iframesearchanalytics';
+export {
+  ProjectSearchAnalyticsModel,
+  type ProjectSearchAnalytics,
+} from './projectsearchanalytics';
+export {
+  MarketingUtmByEmailModel,
+  type MarketingUtmByEmail,
+} from './marketing_utm_by_email';
 
 // Domain G: Agent Referrals, Sales & Procuring Cause (4)
 export { AgentReferralCodeModel, type AgentReferralCode } from './agent_referral_codes';
@@ -402,8 +433,6 @@ import { NewProjectModel } from './newprojects';
 import { HomeDesignModel } from './home_designs';
 import { AreaModel } from './areas';
 import { CityModel } from './cities';
-import { SeoDataGeoLocationModel } from './seodatageolocations';
-import { SeoCategoryLocalityCityModel } from './seocategorylocalitycities';
 import { UserModel } from './users';
 import { EmailVerificationTokenModel } from './email_verification_tokens';
 import { PasswordResetTokenModel } from './password_reset_tokens';
@@ -435,7 +464,6 @@ import { TransactionModel } from './transactions';
 import { BuilderTransactionModel } from './buildertransactions';
 import { SubscriptionModel } from './subscriptions';
 import { PackagePricingModel } from './packagepricings';
-import { DefaultPriceModel } from './defaultprices';
 import { BuilderSettingsModel } from './buildersettings';
 import { AgentPlanEntitlementOverrideModel } from './agentplanentitlementoverrides';
 import { CouponModel } from './coupons';
@@ -443,6 +471,9 @@ import { UsageCouponModel } from './usagecoupons';
 import { RedeemCodeModel } from './redeem_codes';
 import { RedeemUsageModel } from './redeem_usages';
 import { ZohoPendingSubscriptionModel } from './zoho_pending_subscriptions';
+import { ZohoBillingCatalogModel } from './zoho_billing_catalog';
+import { GetCoreCheckoutModel } from './get_core_checkouts';
+import { GetCoreEmailCodeModel } from './get_core_email_codes';
 import { WebhookEventModel } from './webhook_events';
 import { BuildersXmlModel } from './buildersxmls';
 import { AgentsXmlModel } from './agentsxmls';
@@ -454,20 +485,23 @@ import { BuilderTemplateProjectGroupModel } from './buildertemplateprojectgroups
 import { AdPlacementModel } from './ad_placements';
 import { FeaturedConfigModel } from './featured_config';
 import { FeaturedSlotModel } from './featured_slots';
-import { SearchMonetizationAdModel } from './search_monetization_ads';
-import { SearchMonetizationFeaturedModel } from './search_monetization_featured';
 import { MonetizationEventModel } from './monetization_events';
 import { IframeWhitelistModel } from './iframewhitelists';
 import { IframeLanguagePreferenceModel } from './iframelanguagepreferences';
 import { IframePromoCodeModel } from './iframepromocodes';
-import { CarouselLogoModel } from './carousellogos';
-import { YoutubeLogoModel } from './youtubelogos';
 import { VideoTutorialModel } from './videotutorials';
 import { AnalyticsEventModel } from './analytics_events';
 import { AnalyticsAiLogModel } from './analytics_ai_log';
 import { OutboxEventModel } from './outbox_events';
 import { AdminPermissionAuditModel } from './admin_permission_audit';
 import { ProjectDeleteAuditModel } from './project_delete_audit';
+import { ProjectViewModel } from './projectviews';
+import { NewProjectViewModel } from './newprojectviews';
+import { IframeProjectAnalyticsModel } from './iframeprojectanalytics';
+import { IframeProjectAnalyticsTimePeriodModel } from './iframeprojectanalyticstimeperiods';
+import { IframeSearchAnalyticsModel } from './iframesearchanalytics';
+import { ProjectSearchAnalyticsModel } from './projectsearchanalytics';
+import { MarketingUtmByEmailModel } from './marketing_utm_by_email';
 import { AgentReferralCodeModel } from './agent_referral_codes';
 import { AgentReferralRewardModel } from './agent_referral_rewards';
 import { AgentProcuringCauseExportModel } from './agent_procuring_cause_exports';
@@ -478,8 +512,6 @@ export const COLLECTIONS = [
   'home_designs',
   'areas',
   'cities',
-  'seodatageolocations',
-  'seocategorylocalitycities',
   'users',
   'email_verification_tokens',
   'password_reset_tokens',
@@ -511,7 +543,6 @@ export const COLLECTIONS = [
   'buildertransactions',
   'subscriptions',
   'packagepricings',
-  'defaultprices',
   'buildersettings',
   'agentplanentitlementoverrides',
   'coupons',
@@ -519,6 +550,9 @@ export const COLLECTIONS = [
   'redeem_codes',
   'redeem_usages',
   'zoho_pending_subscriptions',
+  'zoho_billing_catalog',
+  'get_core_checkouts',
+  'get_core_email_codes',
   'webhook_events',
   'buildersxmls',
   'agentsxmls',
@@ -530,20 +564,23 @@ export const COLLECTIONS = [
   'ad_placements',
   'featured_config',
   'featured_slots',
-  'search_monetization_ads',
-  'search_monetization_featured',
   'monetization_events',
   'iframewhitelists',
   'iframelanguagepreferences',
   'iframepromocodes',
-  'carousellogos',
-  'youtubelogos',
   'videotutorials',
   'analytics_events',
   'analytics_ai_log',
   'outbox_events',
   'admin_permission_audit',
   'project_delete_audit',
+  'projectviews',
+  'newprojectviews',
+  'iframeprojectanalytics',
+  'iframeprojectanalyticstimeperiods',
+  'iframesearchanalytics',
+  'projectsearchanalytics',
+  'marketing_utm_by_email',
   'agent_referral_codes',
   'agent_referral_rewards',
   'agent_procuring_cause_exports',
@@ -558,8 +595,6 @@ export const MODELS: Record<CollectionName, Model<any>> = {
   home_designs: HomeDesignModel,
   areas: AreaModel,
   cities: CityModel,
-  seodatageolocations: SeoDataGeoLocationModel,
-  seocategorylocalitycities: SeoCategoryLocalityCityModel,
   users: UserModel,
   email_verification_tokens: EmailVerificationTokenModel,
   password_reset_tokens: PasswordResetTokenModel,
@@ -591,7 +626,6 @@ export const MODELS: Record<CollectionName, Model<any>> = {
   buildertransactions: BuilderTransactionModel,
   subscriptions: SubscriptionModel,
   packagepricings: PackagePricingModel,
-  defaultprices: DefaultPriceModel,
   buildersettings: BuilderSettingsModel,
   agentplanentitlementoverrides: AgentPlanEntitlementOverrideModel,
   coupons: CouponModel,
@@ -599,6 +633,9 @@ export const MODELS: Record<CollectionName, Model<any>> = {
   redeem_codes: RedeemCodeModel,
   redeem_usages: RedeemUsageModel,
   zoho_pending_subscriptions: ZohoPendingSubscriptionModel,
+  zoho_billing_catalog: ZohoBillingCatalogModel,
+  get_core_checkouts: GetCoreCheckoutModel,
+  get_core_email_codes: GetCoreEmailCodeModel,
   webhook_events: WebhookEventModel,
   buildersxmls: BuildersXmlModel,
   agentsxmls: AgentsXmlModel,
@@ -610,20 +647,23 @@ export const MODELS: Record<CollectionName, Model<any>> = {
   ad_placements: AdPlacementModel,
   featured_config: FeaturedConfigModel,
   featured_slots: FeaturedSlotModel,
-  search_monetization_ads: SearchMonetizationAdModel,
-  search_monetization_featured: SearchMonetizationFeaturedModel,
   monetization_events: MonetizationEventModel,
   iframewhitelists: IframeWhitelistModel,
   iframelanguagepreferences: IframeLanguagePreferenceModel,
   iframepromocodes: IframePromoCodeModel,
-  carousellogos: CarouselLogoModel,
-  youtubelogos: YoutubeLogoModel,
   videotutorials: VideoTutorialModel,
   analytics_events: AnalyticsEventModel,
   analytics_ai_log: AnalyticsAiLogModel,
   outbox_events: OutboxEventModel,
   admin_permission_audit: AdminPermissionAuditModel,
   project_delete_audit: ProjectDeleteAuditModel,
+  projectviews: ProjectViewModel,
+  newprojectviews: NewProjectViewModel,
+  iframeprojectanalytics: IframeProjectAnalyticsModel,
+  iframeprojectanalyticstimeperiods: IframeProjectAnalyticsTimePeriodModel,
+  iframesearchanalytics: IframeSearchAnalyticsModel,
+  projectsearchanalytics: ProjectSearchAnalyticsModel,
+  marketing_utm_by_email: MarketingUtmByEmailModel,
   agent_referral_codes: AgentReferralCodeModel,
   agent_referral_rewards: AgentReferralRewardModel,
   agent_procuring_cause_exports: AgentProcuringCauseExportModel,

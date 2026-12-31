@@ -19,10 +19,10 @@ export interface City {
 export const CitySchema = new Schema<City>(
   {
     title: { type: String, required: true, trim: true },
-    canonicalSlug: { type: String, required: true, trim: true },
+    canonicalSlug: { type: String, required: true, trim: true }, // legacy: slugified from title
     state: { type: String, required: true },
-    stateCode: { type: String, required: true },
-    descriptions: { type: LocalizedTextSchema, default: () => ({}) },
+    stateCode: { type: String, required: true }, // legacy: 2-letter code derived from state
+    descriptions: { type: LocalizedTextSchema, default: () => ({}) }, // legacy: descriptionEN..ZH, descriptionHI
     images: { type: [MediaImageItemSchema], default: [] },
     digitalDelete: { type: Boolean, default: false, required: true },
   },

@@ -10,14 +10,14 @@ export interface AdminSubscription {
   projectTitle: string;
   projectLocation: string;
   userName?: string;
-  subscriptionType: number;
+  subscriptionType: number; // legacy: 1=Free, 2=Premium, 3=Pro, 4=Pro+Contact
   planName?: string;
   price: number;
   currency: string;
   currencySymbol: string;
   specialOffer: boolean;
   status: boolean;
-  subscriptionStatus?: number;
+  subscriptionStatus?: number; // legacy: 0=Inactive, 1=Active, 2=Inactive, 3=Active - Renew Disabled, 4=Needs renewal
   proStatus?: boolean | null;
   startDate?: Date;
   endDate?: Date;

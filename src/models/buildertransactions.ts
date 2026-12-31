@@ -56,7 +56,7 @@ export const BuilderTransactionSchema = new Schema<BuilderTransaction>(
     subscriptionCycle: { type: String },
     isRecurring: { type: Boolean, default: false, required: true },
     termOfUse: { type: Boolean },
-    status: { type: Number, required: true },
+    status: { type: Number, required: true }, // legacy: 1=Init, 2=Completed, 3=Rejected, 4=Cancelled
     startDate: { type: Date },
     endDate: { type: Date },
     paymentCycleStart: { type: Date, default: null },

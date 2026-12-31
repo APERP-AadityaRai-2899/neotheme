@@ -8,6 +8,10 @@ import {
 
 export const COLLECTION = 'analytics_events' as const;
 
+// legacy: dot/snake strings (e.g. 'community.dwell', 'contact.email_sent', 'contact.phone_click',
+// 'contact.whatsapp_click', 'floorplan.interact', 'home_design.click', 'page.engaged',
+// 'page.scroll', 'page.view', 'promotion_click', 'search.executed', 'search.result_click',
+// 'share.click', 'site.page_view') -> PascalCase
 export const ANALYTICS_EVENT_TYPES = [
   'ProjectView',
   'ProjectDwell',
@@ -44,6 +48,7 @@ export const ANALYTICS_EVENT_TYPES = [
 ] as const;
 export type AnalyticsEventType = (typeof ANALYTICS_EVENT_TYPES)[number];
 
+// legacy: lowercase ('web', 'iframe', 'landing', 'admin', 'api', 'platform') -> PascalCase
 export const ANALYTICS_EVENT_SOURCES = [
   'Web',
   'Iframe',

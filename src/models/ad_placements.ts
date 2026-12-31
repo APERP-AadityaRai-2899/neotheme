@@ -3,6 +3,7 @@ import { FeaturedSlotAuditSchema, type FeaturedSlotAudit } from './featured_slot
 
 export const COLLECTION = 'ad_placements' as const;
 
+// legacy: lowercase ('active' | 'paused' | 'expired' | 'draft') -> PascalCase
 export const AD_PLACEMENT_STATUSES = ['Active', 'Paused', 'Expired', 'Draft'] as const;
 export type AdPlacementStatus = (typeof AD_PLACEMENT_STATUSES)[number];
 

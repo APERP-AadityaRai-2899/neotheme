@@ -184,7 +184,7 @@ const CrmClientSchema = new Schema<CrmClient>(
 
 export const AgentCrmSchema = new Schema<AgentCrm>(
   {
-    agent: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    agent: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // legacy: agentId
     email: { type: String, required: true, trim: true, lowercase: true },
     leads: { type: [CrmLeadSchema], default: [] },
     clients: { type: [CrmClientSchema], default: [] },

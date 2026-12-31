@@ -2,6 +2,7 @@ import { Schema, model, models, type Model, type Types } from 'mongoose';
 
 export const COLLECTION = 'builder_project_billing' as const;
 
+// legacy: 'monthly' | 'yearly' (lowercase in DB)
 export const BILLING_PERIODS = ['Monthly', 'Yearly'] as const;
 export type BillingPeriod = (typeof BILLING_PERIODS)[number];
 

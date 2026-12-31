@@ -53,8 +53,8 @@ export interface AgentNotificationMeta {
 
 export interface AgentNotification {
   _id: Types.ObjectId;
-  legacyId?: string;
-  agent: Types.ObjectId;
+  legacyId?: string; // legacy: id
+  agent: Types.ObjectId; // legacy: agentId
   email?: string;
   category: string;
   activityType: string;

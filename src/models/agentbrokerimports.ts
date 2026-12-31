@@ -2,6 +2,7 @@ import { Schema, model, models, type Model, type Types } from 'mongoose';
 
 export const COLLECTION = 'agentbrokerimports' as const;
 
+// legacy: lowercase ('pending' | 'processing' | 'completed' | 'partial' | 'failed') -> PascalCase
 export const BROKER_IMPORT_STATUSES = ['Pending', 'Processing', 'Completed', 'Partial', 'Failed'] as const;
 export type BrokerImportStatus = (typeof BROKER_IMPORT_STATUSES)[number];
 
@@ -74,7 +75,7 @@ const AgentBrokerImportConfigSchema = new Schema<AgentBrokerImportConfig>(
 export const AgentBrokerImportSchema = new Schema<AgentBrokerImport>(
   {
     adminUser: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    coupon: { type: Schema.Types.ObjectId, ref: 'Coupon' },
+    coupon: { type: Schema.Types.ObjectId, ref: 'Coupon' }, // legacy: couponId
     fileName: { type: String, required: true },
     status: { type: String, enum: BROKER_IMPORT_STATUSES, default: 'Pending', required: true },
     importConfig: { type: AgentBrokerImportConfigSchema },

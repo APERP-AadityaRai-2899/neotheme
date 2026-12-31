@@ -74,13 +74,13 @@ const BuilderXmlRawMetaSchema = new Schema<BuilderXmlRawMeta>(
 
 export const BuildersXmlSchema = new Schema<BuildersXml>(
   {
-    builder: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    builder: { type: Schema.Types.ObjectId, ref: 'User', required: true }, // legacy: builderId
     builderName: { type: String, required: true },
     state: { type: String },
     xmlLink: { type: String, default: '', required: true },
-    status: { type: String, required: true },
+    status: { type: String, required: true }, // legacy: boolean true -> 'Success', or Neo2 'pending'|'success'|'error' -> PascalCase
     errorMessage: { type: String },
-    projects: { type: [BuilderXmlProjectRefSchema], default: [] },
+    projects: { type: [BuilderXmlProjectRefSchema], default: [] }, // legacy: project[]
     rawMeta: { type: BuilderXmlRawMetaSchema },
     date: { type: Date },
     digitalDelete: { type: Boolean, default: false, required: true },
