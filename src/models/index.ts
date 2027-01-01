@@ -65,8 +65,6 @@ export {
   type GreyedOutMeta,
   type AvailableUnit,
   type HomeDesignAmenity,
-  type HortonManagedValues,
-  type HortonSource,
 } from './home_designs';
 export { AreaModel, type Area, type AreaLocation } from './areas';
 export { CityModel, type City } from './cities';
@@ -86,6 +84,7 @@ export {
   type SubscriptionPlanMirror,
   type UserSso,
   type UserTermsAcceptance,
+  type UserTermsAcceptanceHistory,
 } from './users';
 export {
   EmailVerificationTokenModel,
