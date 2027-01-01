@@ -76,6 +76,11 @@ export interface LegacyMediaImage {
 
 export interface EmbeddedLegacyLocation {
   location?: string;
+  type?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  zipCode?: string;
   coordinates?: number[];
   lat?: number;
   lng?: number;
@@ -94,6 +99,7 @@ export interface MediaImageItem {
 export interface DevelopmentAmenity {
   id: string;
   name: string;
+  icon?: string; // legacy: amenities[].icon
   status: DevelopmentAmenityStatus;
   isSelected?: boolean;
 }
@@ -251,6 +257,11 @@ export const LegacyMediaImageSchema = new Schema<LegacyMediaImage>({
 export const EmbeddedLegacyLocationSchema = new Schema<EmbeddedLegacyLocation>(
   {
     location: { type: String },
+    type: { type: String },
+    city: { type: String },
+    state: { type: String },
+    country: { type: String },
+    zipCode: { type: String },
     coordinates: { type: [Number], default: undefined },
     lat: { type: Number },
     lng: { type: Number },
@@ -275,6 +286,7 @@ export const DevelopmentAmenitySchema = new Schema<DevelopmentAmenity>(
   {
     id: { type: String, required: true },
     name: { type: String, required: true },
+    icon: { type: String },
     status: { type: String, enum: DEVELOPMENT_AMENITY_STATUSES, required: true },
     isSelected: { type: Boolean },
   },

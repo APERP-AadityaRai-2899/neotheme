@@ -97,6 +97,7 @@ export interface ProjectCollection { // legacy: newprojects.level2Residences[] |
   propertyType?: string; // legacy: type | type.value
   totalUnits?: number; // legacy: zone[].residences[].totalUnit
   soldUnits?: number; // legacy: zone[].residences[].unitsSold
+  unitsAvailable?: number; // legacy: zone[].residences[].unitsAvailable
   bedsMin?: number; // legacy: numberOfBeds | bedsMin
   bedsMax?: number; // legacy: maxNumberOfBeds | bedsMax
   bathMin?: number; // legacy: bath | bathMin
@@ -104,6 +105,10 @@ export interface ProjectCollection { // legacy: newprojects.level2Residences[] |
   garageMin?: number; // legacy: carGarage | garageMin
   garageMax?: number; // legacy: maxCarGarage | garageMax
   price?: number;
+  specialOffer?: number; // legacy: zone[].residences[].specialOffer
+  specialOfferEndDate?: Date | string | null; // legacy: zone[].residences[].specialOfferEndDate
+  side?: number | null; // legacy: zone[].residences[].side
+  cnum?: string; // legacy: zone[].residences[].cnum
   areaFrom?: number; // legacy: totalArea | areaFrom
   soldOut?: boolean;
   showOnProjectPage?: boolean; // legacy: isShowProject | showOnProjectPage
@@ -432,6 +437,7 @@ const ProjectCollectionSchema = new Schema<ProjectCollection>(
     propertyType: { type: String },
     totalUnits: { type: Number },
     soldUnits: { type: Number },
+    unitsAvailable : { type: Number },
     bedsMin: { type: Number },
     bedsMax: { type: Number },
     bathMin: { type: Number },
@@ -439,6 +445,10 @@ const ProjectCollectionSchema = new Schema<ProjectCollection>(
     garageMin: { type: Number },
     garageMax: { type: Number },
     price: { type: Number },
+    specialOffer: { type: Number },
+    specialOfferEndDate:{ type: Schema.Types.Mixed, default: null },
+    side: { type: Number, default: null},
+    cnum:{ type: String },
     areaFrom: { type: Number },
     soldOut: { type: Boolean },
     showOnProjectPage: { type: Boolean },
