@@ -212,6 +212,7 @@ export interface ProjectChangeHistoryEntry {
 }
 
 export interface ProjectAboutCity { // legacy: newprojects.aboutCity
+  _id: Types.ObjectId;
   title?: string;
   descriptions?: LocalizedText;
   images?: NamedImage[];
@@ -259,13 +260,11 @@ export interface NewProject {
   area?: Types.ObjectId | null; // legacy: cityArea -> areas._id
   aboutCity?: ProjectAboutCity; // legacy: aboutCity
   followers?: Types.ObjectId[]; // legacy: followers[] -> users._id
-
   location: GeoLocation & { area?: string; zipCode1?: string; zipCode2?: number | string }; // legacy: location (formattedAddress <- location.location, stateCode <- stateName | listStateCode)
   mapLat?: number;
   mapLng?: number;
   mapZoom?: number;
   interactiveMapLink?: string; // legacy: neo_admin_payload.mapEmbedUrl | interactiveMapLink
-
   projectStartingPrice?: number; // legacy: neo_admin_payload.projectStartingPrice
   priceMin?: number; // legacy: neo_admin_payload.priceMin
   priceMax?: number; // legacy: neo_admin_payload.priceMax
@@ -283,18 +282,15 @@ export interface NewProject {
   featuredBuilder?: boolean; // legacy: featuredBuilder | neo_admin_payload.featuredBuilder
   propertyDisplayMethod: PropertyDisplayMethod; // legacy: propertyDisplayMethod ('marker' -> Marker, 'grid' -> Grid)
   homeDesignsSectionName?: string; // legacy: homedesignTitle | neo_admin_payload.homeDesignsSectionName
-
   usesPhases: boolean; // legacy: neo_admin_payload.projectStructureUsesPhases | (level === 3)
   phases: ProjectPhase[]; // legacy: zone[] | neo_admin_payload.projectPhases[]
   collections: ProjectCollection[]; // legacy: level2Residences[] | zone[].residences[] | neo_admin_payload.collections[]
-
   descriptions: LocalizedText; // legacy: description, descriptionEN..descriptionZH
   seoDescriptions: LocalizedText; // legacy: seoDescription, seoDescriptionEN..seoDescriptionZH
   agentDescriptions: LocalizedText; // legacy: agentDescriptionEN..agentDescriptionZH
   richTextLocaleOverrides?: Map<string, LocalizedText>; // legacy: neo_admin_payload.richTextLocaleOverrides
   supportLanguages: string[]; // legacy: supportedLanguage[]
   supportedLanguagesMeta?: SupportedLanguageMeta[]; // legacy: supportedLanguage1[]
-
   picture?: LegacyMediaImage; // legacy: picture
   logo?: LegacyMediaImage; // legacy: logo
   images: LegacyMediaImage[]; // legacy: images[]
@@ -311,11 +307,9 @@ export interface NewProject {
   virtualTour?: string; // legacy: virtualTour
   mVirtualTour?: string; // legacy: mVirtualTour
   panoramicMap?: string; // legacy: panoramicMap
-
   developmentAmenities: DevelopmentAmenity[]; // legacy: amenities[] (status: 1=Completed, 0|2=ComingSoon) | neo_admin_payload.developmentAmenities
   documentSections: ProjectDocumentSection[]; // legacy: documents[] | neo_admin_payload.documentSections[]
   agentDocuments: ProjectAgentDocument[]; // legacy: agentDocuments[]
-
   salesPersonName?: string; // legacy: salesPersonName | salesOfficeAgent
   builderEmail?: string; // legacy: builderEmail
   builderPhone?: string; // legacy: builderPhone
@@ -596,14 +590,11 @@ const ProjectLocationSchema = new Schema(
   { _id: false },
 );
 
-const ProjectAboutCitySchema = new Schema<ProjectAboutCity>(
-  {
-    _id?: Types.ObjectId;
-    title: { type: String },
-    descriptions: { type: LocalizedTextSchema },
-    images: { type: [NamedImageSchema], default: [] },
-  }
-);
+const ProjectAboutCitySchema = new Schema<ProjectAboutCity>({
+  title: { type: String },
+  descriptions: { type: LocalizedTextSchema },
+  images: { type: [NamedImageSchema], default: [] },
+});
 
 const ProjectLegacyMetaSchema = new Schema<ProjectLegacyMeta>(
   {
@@ -647,7 +638,6 @@ export const NewProjectSchema = new Schema<NewProject>(
     isVisible: { type: Boolean, default: false, required: true },
     isOnline: { type: Boolean, default: false, required: true },
     digitalDelete: { type: Boolean, default: false, required: true },
-
     builder: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     builderName: { type: String, required: true },
     owner: { type: Schema.Types.ObjectId, ref: 'User', default: null },
@@ -657,13 +647,11 @@ export const NewProjectSchema = new Schema<NewProject>(
     area: { type: Schema.Types.ObjectId, ref: 'Area', default: null },
     aboutCity: { type: ProjectAboutCitySchema },
     followers: { type: [{ type: Schema.Types.ObjectId, ref: 'User' }], default: [] },
-
     location: { type: ProjectLocationSchema, required: true },
     mapLat: { type: Number },
     mapLng: { type: Number },
     mapZoom: { type: Number },
     interactiveMapLink: { type: String },
-
     projectStartingPrice: { type: Number },
     priceMin: { type: Number },
     priceMax: { type: Number },
@@ -681,18 +669,15 @@ export const NewProjectSchema = new Schema<NewProject>(
     featuredBuilder: { type: Boolean },
     propertyDisplayMethod: { type: String, enum: PROPERTY_DISPLAY_METHODS, default: 'Grid', required: true },
     homeDesignsSectionName: { type: String },
-
     usesPhases: { type: Boolean, default: false, required: true },
     phases: { type: [ProjectPhaseSchema], default: [] },
     collections: { type: [ProjectCollectionSchema], default: [] },
-
     descriptions: { type: LocalizedTextSchema, default: () => ({}) },
     seoDescriptions: { type: LocalizedTextSchema, default: () => ({}) },
     agentDescriptions: { type: LocalizedTextSchema, default: () => ({}) },
     richTextLocaleOverrides: { type: Map, of: LocalizedTextSchema },
     supportLanguages: { type: [String], default: [] },
     supportedLanguagesMeta: { type: [SupportedLanguageMetaSchema], default: [] },
-
     picture: { type: LegacyMediaImageSchema },
     logo: { type: LegacyMediaImageSchema },
     images: { type: [LegacyMediaImageSchema], default: [] },
@@ -709,11 +694,9 @@ export const NewProjectSchema = new Schema<NewProject>(
     virtualTour: { type: String },
     mVirtualTour: { type: String },
     panoramicMap: { type: String },
-
     developmentAmenities: { type: [DevelopmentAmenitySchema], default: [] },
     documentSections: { type: [ProjectDocumentSectionSchema], default: [] },
     agentDocuments: { type: [ProjectAgentDocumentSchema], default: [] },
-
     salesPersonName: { type: String },
     builderEmail: { type: String },
     builderPhone: { type: String },
@@ -731,7 +714,6 @@ export const NewProjectSchema = new Schema<NewProject>(
       offersEventsItems: { type: [XmlFeedAnnouncementItemSchema] },
       specialAnnouncementsItems: { type: [XmlFeedAnnouncementItemSchema] },
     },
-
     subscription: {
       tier: { type: Number, enum: [1, 2, 3, 4], default: 1, required: true },
       previousTier: { type: Number, enum: [1, 2, 3, 4] },
@@ -741,7 +723,6 @@ export const NewProjectSchema = new Schema<NewProject>(
       adminProEndDate: { type: Date, default: null },
       activateBuilderClaimBanner: { type: Boolean, default: false, required: true },
     },
-
     sourceUrl: { type: String },
     officialWebsiteUrl: { type: String },
     publicProjectUrl: { type: String },

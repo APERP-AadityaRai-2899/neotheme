@@ -62,9 +62,6 @@ export interface HomeDesignAmenity { // legacy: homedesign[].amenities[]
   status?: number; // legacy: 1 = Completed, 0 | 2 = ComingSoon
 }
 
-
-
-
 // Extracted from newprojects.homedesign[], newprojects.level2Buildings[], newprojects.zone[].buildings[], and neo_admin_payload.homeDesigns[]
 export interface HomeDesign {
   _id: Types.ObjectId;
@@ -92,7 +89,6 @@ export interface HomeDesign {
   location?: EmbeddedLegacyLocation; // legacy: homedesign[].location
   logo?: LegacyMediaImage; // legacy: logo
   legacyZones?: string[]; // legacy: homedesign[].zones[]
-
   bedsMin?: number; // legacy: Number(numberOfBeds) | bedsMin
   bedsMax?: number; // legacy: Number(maxNumberOfBeds) | bedsMax
   bathsMin?: number; // legacy: Number(bath) | bathMin
@@ -106,12 +102,10 @@ export interface HomeDesign {
   unitsAvailable?: number; // legacy: unitsAvailable
   unitsSold?: number; // legacy: unitsSold
   side?: 1 | 2 | 3 | null; // legacy: side (building floor-plan side orientation)
-
   price?: number;
   priceBasis?: string | null; // legacy: neo_admin_payload.homeDesigns[].priceBasis | basePriceBasis
   specialOfferAmount?: number; // legacy: specialOffer
   specialOfferEndDate?: Date | null; // legacy: specialOfferEndDate
-
   homeFeatures: string[]; // legacy: homeFeatures[] + 30 boolean amenity flags (privateElevator, privatePool, etc.)
   amenities: HomeDesignAmenity[]; // legacy: homedesign[].amenities[]
   descriptions: LocalizedText; // legacy: description, descriptionEN..descriptionZH
@@ -217,7 +211,6 @@ export const HomeDesignSchema = new Schema<HomeDesign>(
     location: { type: EmbeddedLegacyLocationSchema },
     logo: { type: LegacyMediaImageSchema },
     legacyZones: { type: [String], default: [] },
-
     bedsMin: { type: Number },
     bedsMax: { type: Number },
     bathsMin: { type: Number },
@@ -231,12 +224,10 @@ export const HomeDesignSchema = new Schema<HomeDesign>(
     unitsAvailable: { type: Number },
     unitsSold: { type: Number },
     side: { type: Number, enum: [1, 2, 3], default: null },
-
     price: { type: Number },
     priceBasis: { type: String, default: null },
     specialOfferAmount: { type: Number },
     specialOfferEndDate: { type: Date, default: null },
-
     homeFeatures: { type: [String], default: [] },
     amenities: { type: [HomeDesignAmenitySchema], default: [] },
     descriptions: { type: LocalizedTextSchema, default: () => ({}) },
