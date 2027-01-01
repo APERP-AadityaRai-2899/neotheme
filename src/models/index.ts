@@ -51,6 +51,7 @@ export {
   type XmlFeedAnnouncementItem,
   type ProjectChangeHistoryEntry,
   type ProjectAboutCity,
+  type ProjectLocation,
   type ProjectLegacyMeta,
   type SupportedLanguageMeta,
   type FeedFieldChange,
@@ -203,6 +204,7 @@ export {
 export {
   TransactionModel,
   type Transaction,
+  type TransactionResponse,
   type TransactionCouponSnapshot,
   type TransactionPaymentSnapshot,
   type TransactionAreaRef,

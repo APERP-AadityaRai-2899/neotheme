@@ -97,7 +97,6 @@ export interface ProjectCollection { // legacy: newprojects.level2Residences[] |
   propertyType?: string; // legacy: type | type.value
   totalUnits?: number; // legacy: zone[].residences[].totalUnit
   soldUnits?: number; // legacy: zone[].residences[].unitsSold
-  unitsAvailable?: number; // legacy: zone[].residences[].unitsAvailable
   bedsMin?: number; // legacy: numberOfBeds | bedsMin
   bedsMax?: number; // legacy: maxNumberOfBeds | bedsMax
   bathMin?: number; // legacy: bath | bathMin
@@ -105,10 +104,6 @@ export interface ProjectCollection { // legacy: newprojects.level2Residences[] |
   garageMin?: number; // legacy: carGarage | garageMin
   garageMax?: number; // legacy: maxCarGarage | garageMax
   price?: number;
-  specialOffer?: number; // legacy: zone[].residences[].specialOffer
-  specialOfferEndDate?: Date | null; // legacy: zone[].residences[].specialOfferEndDate
-  side?: number | null; // legacy: zone[].residences[].side
-  cnum?: string; // legacy: zone[].residences[].cnum
   areaFrom?: number; // legacy: totalArea | areaFrom
   soldOut?: boolean;
   showOnProjectPage?: boolean; // legacy: isShowProject | showOnProjectPage
@@ -240,6 +235,12 @@ export interface FeedFieldChange { // legacy: neo_admin_payload.feedFieldChanges
   to?: unknown;
 }
 
+export interface ProjectLocation extends GeoLocation {
+  area?: string;
+  zipCode1?: string;
+  zipCode2?: number | string;
+}
+
 export interface NewProject {
   _id: Types.ObjectId;
   title: string;
@@ -260,7 +261,7 @@ export interface NewProject {
   area?: Types.ObjectId | null; // legacy: cityArea -> areas._id
   aboutCity?: ProjectAboutCity; // legacy: aboutCity
   followers?: Types.ObjectId[]; // legacy: followers[] -> users._id
-  location: GeoLocation & { area?: string; zipCode1?: string; zipCode2?: number | string }; // legacy: location (formattedAddress <- location.location, stateCode <- stateName | listStateCode)
+  location: ProjectLocation; // legacy: location (formattedAddress <- location.location, stateCode <- stateName | listStateCode)
   mapLat?: number;
   mapLng?: number;
   mapZoom?: number;
@@ -491,7 +492,8 @@ const ProjectAgentDocumentSchema = new Schema<ProjectAgentDocument>(
     name: { type: String, required: true },
     fileType: { type: String },
     tabTitle: { type: String },
-  }
+  },
+  { _id: false },
 );
 
 const SalesCenterDayRowSchema = new Schema<SalesCenterDayRow>(
@@ -571,7 +573,7 @@ const ProjectChangeHistoryEntrySchema = new Schema<ProjectChangeHistoryEntry>(
   { _id: false },
 );
 
-const ProjectLocationSchema = new Schema(
+const ProjectLocationSchema = new Schema<ProjectLocation>(
   {
     type: { type: String, enum: ['Point'], default: 'Point', required: true },
     coordinates: { type: [Number], required: true },
@@ -609,7 +611,8 @@ const SupportedLanguageMetaSchema = new Schema<SupportedLanguageMeta>(
   {
     name: { type: String, required: true },
     isChecked: { type: Boolean, default: false, required: true },
-  }
+  },
+  { _id: false },
 );
 
 const FeedFieldChangeSchema = new Schema<FeedFieldChange>(

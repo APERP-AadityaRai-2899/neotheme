@@ -251,11 +251,6 @@ export const LegacyMediaImageSchema = new Schema<LegacyMediaImage>({
 export const EmbeddedLegacyLocationSchema = new Schema<EmbeddedLegacyLocation>(
   {
     location: { type: String },
-    type: { type: String },
-    city: { type: String },
-    state: { type: String },
-    country: { type: String },
-    zipCode: { type: String },
     coordinates: { type: [Number], default: undefined },
     lat: { type: Number },
     lng: { type: Number },

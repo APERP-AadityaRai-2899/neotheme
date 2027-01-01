@@ -34,7 +34,7 @@ export const DownloadAvailabilitySchema = new Schema<DownloadAvailability>(
     project: { type: Schema.Types.ObjectId, ref: 'NewProject', default: null }, // projectiId
     projectTitle: { type: String }, // project
     builder: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // builderId
-    builderName: { type: Schema.Types.ObjectId, ref: 'User', default: null }, // builder
+    builderName: { type: String }, // builder
     agent: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     projectManager: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     premium: { type: Boolean, default: false, required: true },

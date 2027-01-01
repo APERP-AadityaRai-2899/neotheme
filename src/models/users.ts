@@ -490,6 +490,13 @@ export const UserSchema = new Schema<User>(
     acceptNewsletter: { type: Boolean },
     marketingConsent: { type: Boolean },
     emailNotifications: { type: Boolean },
+    buyerType: { type: String },
+    purchaseTimeline: { type: String },
+    budgetRange: { type: String },
+    preferredPropertyType: { type: String },
+    preferredBedrooms: { type: String },
+    preferredLocations: { type: [String] },
+    referralSource: { type: String },
     savedProjects: [{ type: Schema.Types.ObjectId, ref: 'NewProject' }],
     savedListingIds: { type: [String] },
 
